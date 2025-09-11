@@ -1,65 +1,139 @@
 import Image from "next/image";
+import Link from "next/link";
+import { products } from "@/lib/data";
+import ProductCard from "@/components/ProductCard";
+import { ShoppingCart, MessageCircle, Phone, MapPin } from "lucide-react";
 
 export default function Home() {
+  const featuredProducts = products.slice(0, 4);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <main className="min-h-screen bg-[#fdfbf7] selection:bg-red-900 selection:text-white">
+      {/* Navbar */}
+      <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-stone-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-red-900 rounded-tr-xl rounded-bl-xl flex items-center justify-center text-white font-bold text-lg">B</div>
+            <span className="text-xl font-serif font-bold text-stone-900">Bayhaqie<span className="text-red-800">Bumbu</span></span>
+          </div>
+          <div className="flex items-center gap-4">
+            <Link 
+              href="https://shopee.co.id/duta_5910" 
+              target="_blank"
+              className="hidden sm:flex items-center gap-2 text-stone-600 hover:text-red-800 transition-colors"
+            >
+              <ShoppingCart size={20} />
+              <span className="font-medium">Shopee</span>
+            </Link>
+            <Link 
+              href="https://wa.me/6285324933864"
+              className="bg-red-900 text-white px-4 py-2 rounded-full font-medium text-sm flex items-center gap-2 hover:bg-red-800 transition-colors shadow-lg shadow-red-900/20"
+            >
+              <MessageCircle size={18} />
+              WhatsApp
+            </Link>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <div className="relative overflow-hidden bg-stone-900 text-white py-20 sm:py-32">
+        <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/batik-embossed.png')] mix-blend-overlay"></div>
+        <div className="absolute inset-0 bg-linear-to-br from-red-950 via-red-900 to-black opacity-90"></div>
+        
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <span className="inline-block py-1 px-3 rounded-full bg-red-800/50 border border-red-700/50 text-red-100 text-sm font-medium mb-6 backdrop-blur-sm">
+            Est. 2024 • Authentic Minang Taste
+          </span>
+          <h1 className="text-4xl sm:text-6xl font-serif font-bold tracking-tight mb-6">
+            The Soul of <span className="text-yellow-500">Indonesian</span> Cuisine
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-lg sm:text-xl text-stone-300 max-w-2xl mx-auto mb-10 leading-relaxed">
+            Premium spices rooted in Minangkabau tradition. We bring the authentic aroma of Padang directly to your kitchen.
           </p>
+          <div className="flex flex-col sm:flex-row justify-center gap-4">
+             <Link href="#products" className="bg-white text-red-900 px-8 py-3 rounded-full font-bold hover:bg-stone-100 transition-colors">
+               Explore Spices
+             </Link>
+             <Link href="https://wa.me/6285324933864" className="border border-white/30 text-white px-8 py-3 rounded-full font-medium hover:bg-white/10 transition-colors backdrop-blur-sm">
+               Contact Supplier
+             </Link>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </div>
+
+      {/* Featured Carousel Section */}
+      <section id="products" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between mb-10">
+          <div>
+            <h2 className="text-3xl font-serif font-bold text-stone-900">Our Heritage</h2>
+            <p className="text-stone-500 mt-2">Authentic spices processed with traditional methods.</p>
+          </div>
+          <div className="h-[2px] flex-1 bg-linear-to-r from-red-900/20 to-transparent ml-8 hidden sm:block"></div>
         </div>
-      </main>
-    </div>
+
+        {/* CSS-Only Snap Carousel */}
+        <div className="flex gap-6 overflow-x-auto pb-8 snap-x snap-mandatory no-scrollbar scroll-smooth">
+          {featuredProducts.map((product) => (
+            <div key={product.id} className="min-w-[280px] sm:min-w-[320px] snap-start">
+              <ProductCard product={product} />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Grid Section */}
+      <section className="py-16 bg-stone-50 border-t border-stone-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+           <div className="text-center mb-12">
+            <h2 className="text-3xl font-serif font-bold text-stone-900 mb-4">Complete Catalogue</h2>
+            <div className="w-24 h-1 bg-red-900 mx-auto rounded-full"></div>
+          </div>
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-stone-900 text-stone-400 py-12 border-t border-stone-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-12">
+          <div>
+            <h3 className="text-white font-serif font-bold text-xl mb-4">Bayhaqie Bumbu</h3>
+            <p className="text-sm leading-relaxed">
+              Serving authentic Minangkabau spices to households and restaurants across Indonesia. Quality and tradition in every pack.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-white font-bold text-lg mb-4">Quick Contact</h3>
+            <ul className="space-y-3">
+              <li className="flex items-center gap-3 text-sm">
+                <Phone size={16} className="text-red-500" />
+                <span>+62 853-2493-3864</span>
+              </li>
+              <li className="flex items-center gap-3 text-sm">
+                <MapPin size={16} className="text-red-500" />
+                <span>West Java, Indonesia</span>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-white font-bold text-lg mb-4">Marketplace</h3>
+            <Link 
+              href="https://shopee.co.id/duta_5910" 
+              className="block w-full text-center bg-orange-600 text-white py-2 rounded-lg hover:bg-orange-700 transition-colors"
+            >
+              Visit Shopee Store
+            </Link>
+          </div>
+        </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-8 border-t border-stone-800 text-center text-xs">
+          <p>&copy; {new Date().getFullYear()} Bayhaqie Bumbu. All rights reserved.</p>
+        </div>
+      </footer>
+    </main>
   );
 }
