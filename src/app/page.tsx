@@ -39,11 +39,11 @@ export default function Home() {
       {/* Hero Section */}
       <div className="relative overflow-hidden bg-stone-900 text-white py-20 sm:py-32">
         <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/batik-embossed.png')] mix-blend-overlay"></div>
-        <div className="absolute inset-0 bg-linear-to-br from-red-950 via-red-900 to-black opacity-90"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-red-950 via-red-900 to-black opacity-90"></div>
         
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <span className="inline-block py-1 px-3 rounded-full bg-red-800/50 border border-red-700/50 text-red-100 text-sm font-medium mb-6 backdrop-blur-sm">
-            Est. 2024 • Authentic Minang Taste
+            Est. 2025 • Authentic Minang Taste
           </span>
           <h1 className="text-4xl sm:text-6xl font-serif font-bold tracking-tight mb-6">
             The Soul of <span className="text-yellow-500">Indonesian</span> Cuisine
@@ -69,7 +69,7 @@ export default function Home() {
             <h2 className="text-3xl font-serif font-bold text-stone-900">Our Heritage</h2>
             <p className="text-stone-500 mt-2">Authentic spices processed with traditional methods.</p>
           </div>
-          <div className="h-[2px] flex-1 bg-linear-to-r from-red-900/20 to-transparent ml-8 hidden sm:block"></div>
+          <div className="h-[2px] flex-1 bg-gradient-to-r from-red-900/20 to-transparent ml-8 hidden sm:block"></div>
         </div>
 
         {/* CSS-Only Snap Carousel */}
