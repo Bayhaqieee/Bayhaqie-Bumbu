@@ -1,11 +1,17 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { products } from "@/lib/data";
 import ProductCard from "@/components/ProductCard";
-import { ShoppingCart, MessageCircle, Phone, MapPin } from "lucide-react";
+import { ShoppingCart, MessageCircle, Phone, MapPin, Globe } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function Home() {
-  const featuredProducts = products.slice(0, 4);
+  const { t, lang, toggleLanguage } = useLanguage();
+  
+  // Feature the first 5 products for the carousel
+  const featuredProducts = products.slice(0, 5);
 
   return (
     <main className="min-h-screen bg-[#fdfbf7] selection:bg-red-900 selection:text-white">
@@ -13,24 +19,36 @@ export default function Home() {
       <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-red-900 rounded-tr-xl rounded-bl-xl flex items-center justify-center text-white font-bold text-lg">B</div>
-            <span className="text-xl font-serif font-bold text-stone-900">Bayhaqie<span className="text-red-800">Bumbu</span></span>
+            <div className="w-8 h-8 bg-red-900 rounded-tr-xl rounded-bl-xl flex items-center justify-center text-white font-bold text-lg shadow-sm">B</div>
+            <span className="text-xl font-serif font-bold text-stone-900 hidden xs:block">Bayhaqie<span className="text-red-800">Bumbu</span></span>
           </div>
-          <div className="flex items-center gap-4">
+          
+          <div className="flex items-center gap-3 sm:gap-4">
+             {/* Language Toggle */}
+            <button 
+              onClick={toggleLanguage}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-stone-200 hover:border-red-800 hover:text-red-900 transition-colors text-sm font-medium text-stone-600"
+            >
+              <Globe size={16} />
+              <span className="uppercase">{lang}</span>
+            </button>
+
+            <div className="h-6 w-[1px] bg-stone-200 hidden sm:block"></div>
+
             <Link 
               href="https://shopee.co.id/duta_5910" 
               target="_blank"
               className="hidden sm:flex items-center gap-2 text-stone-600 hover:text-red-800 transition-colors"
             >
               <ShoppingCart size={20} />
-              <span className="font-medium">Shopee</span>
+              <span className="font-medium">{t.nav.shopee}</span>
             </Link>
             <Link 
               href="https://wa.me/6285324933864"
               className="bg-red-900 text-white px-4 py-2 rounded-full font-medium text-sm flex items-center gap-2 hover:bg-red-800 transition-colors shadow-lg shadow-red-900/20"
             >
               <MessageCircle size={18} />
-              WhatsApp
+              {t.nav.whatsapp}
             </Link>
           </div>
         </div>
@@ -42,21 +60,21 @@ export default function Home() {
         <div className="absolute inset-0 bg-gradient-to-br from-red-950 via-red-900 to-black opacity-90"></div>
         
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="inline-block py-1 px-3 rounded-full bg-red-800/50 border border-red-700/50 text-red-100 text-sm font-medium mb-6 backdrop-blur-sm">
-            Est. 2025 • Authentic Minang Taste
+          <span className="inline-block py-1 px-3 rounded-full bg-red-800/50 border border-red-700/50 text-red-100 text-sm font-medium mb-6 backdrop-blur-sm animate-fade-in-up">
+            {t.hero.tag}
           </span>
           <h1 className="text-4xl sm:text-6xl font-serif font-bold tracking-tight mb-6">
-            The Soul of <span className="text-yellow-500">Indonesian</span> Cuisine
+            {t.hero.titleStart} <span className="text-yellow-500">{t.hero.titleHighlight}</span> {t.hero.titleEnd}
           </h1>
           <p className="text-lg sm:text-xl text-stone-300 max-w-2xl mx-auto mb-10 leading-relaxed">
-            Premium spices rooted in Minangkabau tradition. We bring the authentic aroma of Padang directly to your kitchen.
+            {t.hero.description}
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
-             <Link href="#products" className="bg-white text-red-900 px-8 py-3 rounded-full font-bold hover:bg-stone-100 transition-colors">
-               Explore Spices
+             <Link href="#products" className="bg-white text-red-900 px-8 py-3 rounded-full font-bold hover:bg-stone-100 transition-colors shadow-lg">
+               {t.hero.ctaExplore}
              </Link>
              <Link href="https://wa.me/6285324933864" className="border border-white/30 text-white px-8 py-3 rounded-full font-medium hover:bg-white/10 transition-colors backdrop-blur-sm">
-               Contact Supplier
+               {t.hero.ctaContact}
              </Link>
           </div>
         </div>
@@ -66,8 +84,8 @@ export default function Home() {
       <section id="products" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-10">
           <div>
-            <h2 className="text-3xl font-serif font-bold text-stone-900">Our Heritage</h2>
-            <p className="text-stone-500 mt-2">Authentic spices processed with traditional methods.</p>
+            <h2 className="text-3xl font-serif font-bold text-stone-900">{t.sections.featuredTitle}</h2>
+            <p className="text-stone-500 mt-2">{t.sections.featuredDesc}</p>
           </div>
           <div className="h-[2px] flex-1 bg-gradient-to-r from-red-900/20 to-transparent ml-8 hidden sm:block"></div>
         </div>
@@ -86,7 +104,7 @@ export default function Home() {
       <section className="py-16 bg-stone-50 border-t border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
            <div className="text-center mb-12">
-            <h2 className="text-3xl font-serif font-bold text-stone-900 mb-4">Complete Catalogue</h2>
+            <h2 className="text-3xl font-serif font-bold text-stone-900 mb-4">{t.sections.catalogTitle}</h2>
             <div className="w-24 h-1 bg-red-900 mx-auto rounded-full"></div>
           </div>
           
@@ -102,36 +120,37 @@ export default function Home() {
       <footer className="bg-stone-900 text-stone-400 py-12 border-t border-stone-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-12">
           <div>
-            <h3 className="text-white font-serif font-bold text-xl mb-4">Bayhaqie Bumbu</h3>
+            <h3 className="text-white font-serif font-bold text-xl mb-4">{t.footer.aboutTitle}</h3>
             <p className="text-sm leading-relaxed">
-              Serving authentic Minangkabau spices to households and restaurants across Indonesia. Quality and tradition in every pack.
+              {t.footer.aboutDesc}
             </p>
           </div>
           <div>
-            <h3 className="text-white font-bold text-lg mb-4">Quick Contact</h3>
+            <h3 className="text-white font-bold text-lg mb-4">{t.footer.contactTitle}</h3>
             <ul className="space-y-3">
-              <li className="flex items-center gap-3 text-sm">
+              <li className="flex items-center gap-3 text-sm hover:text-white transition-colors">
                 <Phone size={16} className="text-red-500" />
-                <span>+62 853-2493-3864</span>
+                <a href="https://wa.me/6285324933864">+62 853-2493-3864</a>
               </li>
               <li className="flex items-center gap-3 text-sm">
                 <MapPin size={16} className="text-red-500" />
-                <span>West Java, Indonesia</span>
+                <span>{t.footer.location}</span>
               </li>
             </ul>
           </div>
           <div>
-            <h3 className="text-white font-bold text-lg mb-4">Marketplace</h3>
+            <h3 className="text-white font-bold text-lg mb-4">{t.footer.marketTitle}</h3>
             <Link 
               href="https://shopee.co.id/duta_5910" 
-              className="block w-full text-center bg-orange-600 text-white py-2 rounded-lg hover:bg-orange-700 transition-colors"
+              target="_blank"
+              className="block w-full text-center bg-orange-600 text-white py-2 rounded-lg hover:bg-orange-700 transition-colors shadow-lg shadow-orange-900/20 font-medium"
             >
-              Visit Shopee Store
+              {t.footer.marketBtn}
             </Link>
           </div>
         </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-8 border-t border-stone-800 text-center text-xs">
-          <p>&copy; {new Date().getFullYear()} Bayhaqie Bumbu. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Bayhaqie Bumbu. {t.footer.rights}</p>
         </div>
       </footer>
     </main>
