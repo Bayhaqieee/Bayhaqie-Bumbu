@@ -12,7 +12,7 @@ export const content = {
       whatsapp: "WhatsApp",
     },
     hero: {
-      tag: "Est. 2024 • Authentic Minang Taste",
+      tag: "Est. 2025 • Authentic Minang Taste",
       titleStart: "The Soul of",
       titleHighlight: "Indonesian",
       titleEnd: "Cuisine",
@@ -32,7 +32,7 @@ export const content = {
       marketTitle: "Marketplace",
       marketBtn: "Visit Shopee Store",
       rights: "All rights reserved.",
-      location: "West Java, Indonesia",
+      location: "East Jakarta, Indonesia",
     },
     product: {
         priceContact: "Contact for Price",
@@ -45,7 +45,7 @@ export const content = {
       whatsapp: "WhatsApp",
     },
     hero: {
-      tag: "Est. 2024 • Cita Rasa Minang Asli",
+      tag: "Est. 2025 • Cita Rasa Minang Asli",
       titleStart: "Jiwa Masakan",
       titleHighlight: "Nusantara",
       titleEnd: "",
@@ -65,7 +65,7 @@ export const content = {
       marketTitle: "Marketplace",
       marketBtn: "Kunjungi Toko Shopee",
       rights: "Hak cipta dilindungi undang-undang.",
-      location: "Jawa Barat, Indonesia",
+      location: "Jakarta Timur, Indonesia",
     },
     product: {
         priceContact: "Hubungi Admin",

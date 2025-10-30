@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { products } from "@/lib/data";
@@ -9,9 +10,28 @@ import { useLanguage } from "@/context/LanguageContext";
 
 export default function Home() {
   const { t, lang, toggleLanguage } = useLanguage();
+  const carouselRef = useRef<HTMLDivElement>(null);
   
   // Feature the first 5 products for the carousel
   const featuredProducts = products.slice(0, 5);
+
+  // Auto-slide carousel logic
+  useEffect(() => {
+    const scrollContainer = carouselRef.current;
+    if (!scrollContainer) return;
+
+    const scrollAmount = 300; // Approximate card width + gap
+    const interval = setInterval(() => {
+      // If we reached the end, scroll back to start
+      if (scrollContainer.scrollLeft + scrollContainer.clientWidth >= scrollContainer.scrollWidth - 10) {
+        scrollContainer.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        scrollContainer.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+      }
+    }, 4000); // Scrolls every 4 seconds
+
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <main className="min-h-screen bg-[#fdfbf7] selection:bg-red-900 selection:text-white">
@@ -90,8 +110,11 @@ export default function Home() {
           <div className="h-[2px] flex-1 bg-gradient-to-r from-red-900/20 to-transparent ml-8 hidden sm:block"></div>
         </div>
 
-        {/* CSS-Only Snap Carousel */}
-        <div className="flex gap-6 overflow-x-auto pb-8 snap-x snap-mandatory no-scrollbar scroll-smooth">
+        {/* Carousel Container */}
+        <div 
+          ref={carouselRef}
+          className="flex gap-6 overflow-x-auto pb-8 snap-x snap-mandatory no-scrollbar scroll-smooth"
+        >
           {featuredProducts.map((product) => (
             <div key={product.id} className="min-w-[280px] sm:min-w-[320px] snap-start">
               <ProductCard product={product} />
@@ -119,12 +142,27 @@ export default function Home() {
       {/* Footer */}
       <footer className="bg-stone-900 text-stone-400 py-12 border-t border-stone-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-12">
+          {/* About */}
           <div>
             <h3 className="text-white font-serif font-bold text-xl mb-4">{t.footer.aboutTitle}</h3>
-            <p className="text-sm leading-relaxed">
+            <p className="text-sm leading-relaxed mb-6">
               {t.footer.aboutDesc}
             </p>
+            {/* Map Embed */}
+            <div className="w-full h-40 rounded-lg overflow-hidden border border-stone-700">
+               <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d126907.08660303657!2d106.864324!3d-6.225013!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f3e945e34b9d%3A0x5371bf0fdad786a2!2sEast%20Jakarta%2C%20East%20Jakarta%20City%2C%20Jakarta!5e0!3m2!1sen!2sid!4v1647847291234!5m2!1sen!2sid" 
+                width="100%" 
+                height="100%" 
+                style={{ border: 0 }} 
+                allowFullScreen={true} 
+                loading="lazy" 
+                referrerPolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
           </div>
+
+          {/* Contact */}
           <div>
             <h3 className="text-white font-bold text-lg mb-4">{t.footer.contactTitle}</h3>
             <ul className="space-y-3">
@@ -132,12 +170,14 @@ export default function Home() {
                 <Phone size={16} className="text-red-500" />
                 <a href="https://wa.me/6285324933864">+62 853-2493-3864</a>
               </li>
-              <li className="flex items-center gap-3 text-sm">
-                <MapPin size={16} className="text-red-500" />
+              <li className="flex items-start gap-3 text-sm">
+                <MapPin size={16} className="text-red-500 mt-1" />
                 <span>{t.footer.location}</span>
               </li>
             </ul>
           </div>
+
+          {/* Marketplace */}
           <div>
             <h3 className="text-white font-bold text-lg mb-4">{t.footer.marketTitle}</h3>
             <Link 
