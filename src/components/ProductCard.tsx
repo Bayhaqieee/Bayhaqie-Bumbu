@@ -6,7 +6,12 @@ import { Product } from "@/lib/data";
 import { ShoppingBag } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
-export default function ProductCard({ product }: { product: Product }) {
+interface ProductCardProps {
+  product: Product;
+  onOpen: (product: Product) => void;
+}
+
+export default function ProductCard({ product, onOpen }: ProductCardProps) {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const { t } = useLanguage();
 
@@ -22,7 +27,10 @@ export default function ProductCard({ product }: { product: Product }) {
   }, [product.images.length]);
 
   return (
-    <div className="group relative bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-xl hover:border-red-900/30 transition-all duration-300">
+    <div 
+      className="group relative bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-xl hover:border-red-900/30 transition-all duration-300 cursor-pointer h-full flex flex-col"
+      onClick={() => onOpen(product)}
+    >
       {/* Image Container */}
       <div className="aspect-square relative overflow-hidden bg-stone-100">
         {product.images.map((img, idx) => (
@@ -52,7 +60,7 @@ export default function ProductCard({ product }: { product: Product }) {
       </div>
 
       {/* Card Details */}
-      <div className="p-4 border-t border-stone-100">
+      <div className="p-4 border-t border-stone-100 flex flex-col flex-1">
         <h3 className="font-serif text-lg font-medium text-stone-800 line-clamp-1 group-hover:text-red-800 transition-colors">
           {product.name}
         </h3>
@@ -62,7 +70,7 @@ export default function ProductCard({ product }: { product: Product }) {
         
         {/* Pagination Dots for multiple images */}
         {product.images.length > 1 && (
-          <div className="flex gap-1 mt-3 justify-center">
+          <div className="flex gap-1 mt-auto pt-3 justify-center">
             {product.images.map((_, idx) => (
               <div
                 key={idx}

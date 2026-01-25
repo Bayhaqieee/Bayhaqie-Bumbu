@@ -1,19 +1,32 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { products } from "@/lib/data";
+import { products, Product } from "@/lib/data";
 import ProductCard from "@/components/ProductCard";
+import ProductDetailModal from "@/components/ProductDetailModal";
 import { ShoppingCart, MessageCircle, Phone, MapPin, Globe } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function Home() {
   const { t, lang, toggleLanguage } = useLanguage();
   const carouselRef = useRef<HTMLDivElement>(null);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   
   // Feature the first 5 products for the carousel
   const featuredProducts = products.slice(0, 5);
+
+  const handleOpenProduct = (product: Product) => {
+    setSelectedProduct(product);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setTimeout(() => setSelectedProduct(null), 300); // Wait for animation
+  };
 
   // Auto-slide carousel logic
   useEffect(() => {
@@ -28,7 +41,7 @@ export default function Home() {
       } else {
         scrollContainer.scrollBy({ left: scrollAmount, behavior: 'smooth' });
       }
-    }, 4000); // Scrolls every 4 seconds
+    }, 4000); 
 
     return () => clearInterval(interval);
   }, []);
@@ -116,8 +129,8 @@ export default function Home() {
           className="flex gap-6 overflow-x-auto pb-8 snap-x snap-mandatory no-scrollbar scroll-smooth"
         >
           {featuredProducts.map((product) => (
-            <div key={product.id} className="min-w-[280px] sm:min-w-[320px] snap-start">
-              <ProductCard product={product} />
+            <div key={product.id} className="min-w-[280px] sm:min-w-[320px] snap-start h-full">
+              <ProductCard product={product} onOpen={handleOpenProduct} />
             </div>
           ))}
         </div>
@@ -133,7 +146,7 @@ export default function Home() {
           
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
             {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard key={product.id} product={product} onOpen={handleOpenProduct} />
             ))}
           </div>
         </div>
@@ -190,9 +203,16 @@ export default function Home() {
           </div>
         </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-8 border-t border-stone-800 text-center text-xs">
-          <p>&copy; {new Date().getFullYear()} Bayhaqie Bumbu. {t.footer.rights}</p>
+          <p>© {new Date().getFullYear()} Bayhaqie Bumbu. {t.footer.rights}</p>
         </div>
       </footer>
+
+      {/* Global Product Detail Modal */}
+      <ProductDetailModal 
+        product={selectedProduct} 
+        isOpen={isModalOpen} 
+        onClose={handleCloseModal} 
+      />
     </main>
   );
 }
