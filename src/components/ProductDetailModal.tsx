@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Product } from "@/lib/data";
-import { X, MessageCircle, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, MessageCircle, Sparkles, ChevronLeft, ChevronRight, Tag } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface ProductDetailModalProps {
@@ -16,11 +16,10 @@ export default function ProductDetailModal({ product, isOpen, onClose }: Product
   const { t } = useLanguage();
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
-  // Reset image index when modal opens with a new product
   useEffect(() => {
     if (isOpen) {
       setActiveImageIndex(0);
-      document.body.style.overflow = "hidden"; // Prevent background scrolling
+      document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "unset";
     }
@@ -41,25 +40,25 @@ export default function ProductDetailModal({ product, isOpen, onClose }: Product
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
-      {/* Backdrop */}
+      {/* Backdrop with blur */}
       <div 
-        className="absolute inset-0 bg-stone-900/60 backdrop-blur-sm transition-opacity"
+        className="absolute inset-0 bg-stone-900/40 backdrop-blur-md transition-opacity duration-300"
         onClick={onClose}
       ></div>
 
-      {/* Modal Content */}
-      <div className="relative bg-[#fdfbf7] w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl flex flex-col md:flex-row animate-in fade-in zoom-in-95 duration-200">
+      {/* Modal Card */}
+      <div className="relative bg-white w-full max-w-4xl max-h-[90vh] overflow-hidden rounded-3xl shadow-2xl flex flex-col md:flex-row animate-in fade-in zoom-in-95 duration-200 ring-1 ring-black/5">
         
         {/* Close Button */}
         <button 
           onClick={onClose}
-          className="absolute top-4 right-4 z-10 p-2 bg-white/80 backdrop-blur-md rounded-full hover:bg-red-100 text-stone-600 hover:text-red-900 transition-colors"
+          className="absolute top-4 right-4 z-20 p-2 bg-white/90 backdrop-blur rounded-full hover:bg-stone-100 text-stone-500 hover:text-red-600 transition-all shadow-sm border border-stone-200"
         >
-          <X size={24} />
+          <X size={20} />
         </button>
 
-        {/* Left Side: Image Gallery */}
-        <div className="w-full md:w-1/2 bg-stone-100 relative aspect-square md:aspect-auto">
+        {/* Left: Image Gallery */}
+        <div className="w-full md:w-1/2 bg-stone-50 relative aspect-square md:aspect-auto border-r border-stone-100">
           <div className="absolute inset-0">
              <Image
               src={product.images[activeImageIndex]}
@@ -67,31 +66,33 @@ export default function ProductDetailModal({ product, isOpen, onClose }: Product
               fill
               className="object-cover"
               sizes="(max-width: 768px) 100vw, 50vw"
+              priority
             />
           </div>
 
-          {/* Image Navigation Controls (only if multiple) */}
+          {/* Controls */}
           {product.images.length > 1 && (
             <>
-              <button 
-                onClick={(e) => { e.stopPropagation(); prevImage(); }}
-                className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/80 p-2 rounded-full hover:bg-white text-stone-800 shadow-lg transition-transform active:scale-95"
-              >
-                <ChevronLeft size={20} />
-              </button>
-              <button 
-                onClick={(e) => { e.stopPropagation(); nextImage(); }}
-                className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/80 p-2 rounded-full hover:bg-white text-stone-800 shadow-lg transition-transform active:scale-95"
-              >
-                <ChevronRight size={20} />
-              </button>
+              <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 flex justify-between pointer-events-none">
+                <button 
+                  onClick={(e) => { e.stopPropagation(); prevImage(); }}
+                  className="pointer-events-auto bg-white/90 p-2 rounded-full hover:scale-105 text-stone-800 shadow-md transition-all backdrop-blur-sm"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+                <button 
+                  onClick={(e) => { e.stopPropagation(); nextImage(); }}
+                  className="pointer-events-auto bg-white/90 p-2 rounded-full hover:scale-105 text-stone-800 shadow-md transition-all backdrop-blur-sm"
+                >
+                  <ChevronRight size={20} />
+                </button>
+              </div>
               
-              {/* Dots */}
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 p-1.5 bg-black/20 backdrop-blur-md rounded-full">
                 {product.images.map((_, idx) => (
                   <div 
                     key={idx} 
-                    className={`h-2 rounded-full shadow-sm transition-all ${idx === activeImageIndex ? 'w-6 bg-red-600' : 'w-2 bg-white/80'}`}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${idx === activeImageIndex ? 'w-6 bg-white' : 'w-1.5 bg-white/50'}`}
                   />
                 ))}
               </div>
@@ -99,41 +100,57 @@ export default function ProductDetailModal({ product, isOpen, onClose }: Product
           )}
         </div>
 
-        {/* Right Side: Details */}
-        <div className="w-full md:w-1/2 p-6 md:p-10 flex flex-col h-full bg-songket">
-          <div className="flex-1">
-             <h2 className="text-3xl font-serif font-bold text-stone-900 mb-2">{product.name}</h2>
-             <div className="inline-block px-3 py-1 bg-red-100 text-red-900 rounded-lg text-sm font-semibold mb-6">
-               {product.price || t.product.priceContact}
+        {/* Right: Content */}
+        <div className="w-full md:w-1/2 flex flex-col h-full bg-white relative">
+          {/* Decorative Pattern (Optional - subtle) */}
+          <div className="absolute top-0 right-0 w-32 h-32 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-red-50 to-transparent opacity-50 pointer-events-none"></div>
+
+          <div className="p-8 md:p-10 overflow-y-auto flex-1 no-scrollbar">
+             <div className="flex items-start justify-between gap-4 mb-6">
+                <div>
+                   <h2 className="text-3xl font-serif font-bold text-stone-900 tracking-tight leading-tight">
+                    {product.name}
+                   </h2>
+                   <div className="mt-2 flex items-center gap-2">
+                     <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-red-50 text-red-700 rounded-full text-sm font-bold tracking-wide border border-red-100">
+                        <Tag size={14} />
+                        {product.price || t.product.priceContact}
+                     </span>
+                   </div>
+                </div>
              </div>
 
-             <div className="space-y-4">
-               <div>
-                 <h3 className="text-sm font-bold text-stone-400 uppercase tracking-wider mb-2">{t.product.modal.descLabel}</h3>
-                 <p className="text-stone-700 leading-relaxed text-lg">
+             <div className="space-y-6">
+               <div className="prose prose-stone">
+                 <h3 className="text-xs font-bold text-stone-400 uppercase tracking-widest mb-3">
+                    {t.product.modal.descLabel}
+                 </h3>
+                 <p className="text-stone-600 leading-relaxed text-base font-normal">
                    {product.description}
                  </p>
                </div>
              </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="mt-8 space-y-3 pt-6 border-t border-stone-200">
+          {/* Footer Actions */}
+          <div className="p-6 md:p-8 bg-stone-50/50 border-t border-stone-100 space-y-3">
             <a 
               href="https://wa.me/6285324933864"
               target="_blank"
-              className="flex items-center justify-center gap-2 w-full py-3.5 bg-green-600 text-white font-semibold rounded-xl hover:bg-green-700 transition-colors shadow-lg shadow-green-900/10"
+              className="flex items-center justify-center gap-2 w-full py-4 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 transition-all shadow-lg shadow-green-600/20 hover:shadow-green-600/30 active:scale-[0.98]"
             >
               <MessageCircle size={20} />
               {t.product.modal.contactOrder}
             </a>
             
             <button 
-              className="flex items-center justify-center gap-2 w-full py-3.5 bg-stone-800 text-stone-100 font-semibold rounded-xl hover:bg-stone-900 transition-colors ring-1 ring-stone-700 shadow-lg"
+              className="group flex items-center justify-center gap-2 w-full py-4 bg-white text-stone-700 font-bold rounded-xl hover:bg-stone-50 transition-all border border-stone-200 hover:border-stone-300 shadow-sm hover:shadow active:scale-[0.98]"
               onClick={() => alert("AI Feature is coming soon! (Fitur AI akan segera hadir)")}
             >
-              <Sparkles size={18} className="text-yellow-400" />
-              {t.product.modal.askAi}
+              <Sparkles size={18} className="text-purple-500 group-hover:scale-110 transition-transform" />
+              <span className="bg-gradient-to-r from-stone-800 to-stone-600 bg-clip-text text-transparent group-hover:from-black group-hover:to-stone-800">
+                {t.product.modal.askAi}
+              </span>
             </button>
           </div>
         </div>

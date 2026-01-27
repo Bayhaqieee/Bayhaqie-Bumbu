@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { Product } from "@/lib/data";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, Eye } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface ProductCardProps {
@@ -15,67 +15,66 @@ export default function ProductCard({ product, onOpen }: ProductCardProps) {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const { t } = useLanguage();
 
-  // Auto-rotate images if multiple exist
   useEffect(() => {
     if (product.images.length <= 1) return;
-
     const interval = setInterval(() => {
       setActiveImageIndex((prev) => (prev + 1) % product.images.length);
     }, 3000);
-
     return () => clearInterval(interval);
   }, [product.images.length]);
 
   return (
     <div 
-      className="group relative bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-xl hover:border-red-900/30 transition-all duration-300 cursor-pointer h-full flex flex-col"
+      className="group h-full flex flex-col bg-white rounded-2xl overflow-hidden border border-stone-100 shadow-sm hover:shadow-xl hover:border-red-100 transition-all duration-300 cursor-pointer"
       onClick={() => onOpen(product)}
     >
-      {/* Image Container */}
+      {/* Image Area */}
       <div className="aspect-square relative overflow-hidden bg-stone-100">
         {product.images.map((img, idx) => (
           <div
             key={img}
-            className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+            className={`absolute inset-0 transition-opacity duration-700 ${
               idx === activeImageIndex ? "opacity-100" : "opacity-0"
             }`}
           >
             <Image
               src={img}
-              alt={`${product.name} - View ${idx + 1}`}
+              alt={product.name}
               fill
-              className="object-cover group-hover:scale-105 transition-transform duration-500"
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              className="object-cover group-hover:scale-105 transition-transform duration-700"
+              sizes="(max-width: 768px) 100vw, 33vw"
             />
           </div>
         ))}
         
-        {/* Minang Pattern Overlay on Hover */}
-        <div className="absolute inset-0 bg-gradient-to-t from-red-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
-          <button className="w-full py-2 bg-white text-red-900 font-semibold rounded-lg flex items-center justify-center gap-2 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300 shadow-lg">
-            <ShoppingBag size={18} />
-            {t.product.viewDetails}
-          </button>
+        {/* Overlay Button */}
+        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300 flex items-end justify-center p-4">
+          <div className="translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 w-full">
+            <button className="w-full py-2.5 bg-white/90 backdrop-blur text-stone-900 font-bold text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 hover:bg-white">
+              <Eye size={16} className="text-red-700" />
+              {t.product.viewDetails}
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Card Details */}
-      <div className="p-4 border-t border-stone-100 flex flex-col flex-1">
-        <h3 className="font-serif text-lg font-medium text-stone-800 line-clamp-1 group-hover:text-red-800 transition-colors">
+      {/* Content */}
+      <div className="p-5 flex flex-col flex-1">
+        <h3 className="font-serif text-lg font-bold text-stone-900 line-clamp-1 group-hover:text-red-800 transition-colors">
           {product.name}
         </h3>
-        <p className="text-stone-500 text-sm mt-1">
+        <p className="text-stone-500 text-sm mt-1 font-medium">
           {product.price || t.product.priceContact}
         </p>
         
-        {/* Pagination Dots for multiple images */}
+        {/* Indicators */}
         {product.images.length > 1 && (
-          <div className="flex gap-1 mt-auto pt-3 justify-center">
+          <div className="flex gap-1 mt-auto pt-4 justify-start">
             {product.images.map((_, idx) => (
               <div
                 key={idx}
-                className={`h-1 rounded-full transition-all duration-300 ${
-                  idx === activeImageIndex ? "w-4 bg-red-800" : "w-1 bg-stone-300"
+                className={`h-1 rounded-full transition-all duration-500 ${
+                  idx === activeImageIndex ? "w-6 bg-red-800" : "w-1.5 bg-stone-200"
                 }`}
               />
             ))}
