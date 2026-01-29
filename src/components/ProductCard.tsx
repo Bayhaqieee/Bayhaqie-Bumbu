@@ -25,9 +25,16 @@ export default function ProductCard({ product, onOpen }: ProductCardProps) {
 
   return (
     <div 
-      className="group h-full flex flex-col bg-white rounded-2xl overflow-hidden border border-stone-100 shadow-sm hover:shadow-xl hover:border-red-100 transition-all duration-300 cursor-pointer"
+      className="group h-full flex flex-col bg-white rounded-2xl overflow-hidden border border-stone-100 shadow-sm hover:shadow-xl hover:border-red-100 transition-all duration-300 cursor-pointer relative"
       onClick={() => onOpen(product)}
     >
+      {/* Discount Badge */}
+      {product.discount && (
+        <div className="absolute top-3 right-3 z-20 bg-yellow-400 text-red-900 text-xs font-bold px-2 py-1 rounded-md shadow-md animate-pulse">
+          {product.discount} OFF
+        </div>
+      )}
+
       {/* Image Area */}
       <div className="aspect-square relative overflow-hidden bg-stone-100">
         {product.images.map((img, idx) => (
@@ -60,26 +67,44 @@ export default function ProductCard({ product, onOpen }: ProductCardProps) {
 
       {/* Content */}
       <div className="p-5 flex flex-col flex-1">
-        <h3 className="font-serif text-lg font-bold text-stone-900 line-clamp-1 group-hover:text-red-800 transition-colors">
+        <h3 className="font-serif text-lg font-bold text-stone-900 line-clamp-2 group-hover:text-red-800 transition-colors h-14">
           {product.name}
         </h3>
-        <p className="text-stone-500 text-sm mt-1 font-medium">
-          {product.price || t.product.priceContact}
-        </p>
         
-        {/* Indicators */}
-        {product.images.length > 1 && (
-          <div className="flex gap-1 mt-auto pt-4 justify-start">
-            {product.images.map((_, idx) => (
-              <div
-                key={idx}
-                className={`h-1 rounded-full transition-all duration-500 ${
-                  idx === activeImageIndex ? "w-6 bg-red-800" : "w-1.5 bg-stone-200"
-                }`}
-              />
-            ))}
+        <div className="mt-auto">
+          {/* Price Section */}
+          <div className="flex flex-col">
+            {product.originalPrice && (
+              <span className="text-xs text-stone-400 line-through">
+                {product.originalPrice}
+              </span>
+            )}
+            <div className="flex items-center justify-between">
+              <span className="text-red-700 font-bold text-lg">
+                {product.price || t.product.priceContact}
+              </span>
+              {product.sold && product.sold > 0 && (
+                <span className="text-xs text-stone-500 bg-stone-100 px-2 py-0.5 rounded-full">
+                  {product.sold} {t.product.sold}
+                </span>
+              )}
+            </div>
           </div>
-        )}
+
+          {/* Indicators */}
+          {product.images.length > 1 && (
+            <div className="flex gap-1 mt-3 justify-start">
+              {product.images.map((_, idx) => (
+                <div
+                  key={idx}
+                  className={`h-1 rounded-full transition-all duration-500 ${
+                    idx === activeImageIndex ? "w-6 bg-red-800" : "w-1.5 bg-stone-200"
+                  }`}
+                />
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

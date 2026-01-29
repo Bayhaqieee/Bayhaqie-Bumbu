@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Product } from "@/lib/data";
-import { X, MessageCircle, Sparkles, ChevronLeft, ChevronRight, Tag } from "lucide-react";
+import { X, MessageCircle, Sparkles, ChevronLeft, ChevronRight, Tag, ShoppingCart } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface ProductDetailModalProps {
@@ -102,20 +102,25 @@ export default function ProductDetailModal({ product, isOpen, onClose }: Product
 
         {/* Right: Content */}
         <div className="w-full md:w-1/2 flex flex-col h-full bg-white relative">
-          {/* Decorative Pattern (Optional - subtle) */}
-          <div className="absolute top-0 right-0 w-32 h-32 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-red-50 to-transparent opacity-50 pointer-events-none"></div>
-
           <div className="p-8 md:p-10 overflow-y-auto flex-1 no-scrollbar">
              <div className="flex items-start justify-between gap-4 mb-6">
                 <div>
                    <h2 className="text-3xl font-serif font-bold text-stone-900 tracking-tight leading-tight">
                     {product.name}
                    </h2>
-                   <div className="mt-2 flex items-center gap-2">
-                     <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-red-50 text-red-700 rounded-full text-sm font-bold tracking-wide border border-red-100">
+                   <div className="mt-3 flex flex-wrap items-center gap-2">
+                     <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-red-50 text-red-700 rounded-full text-lg font-bold tracking-wide border border-red-100">
                         <Tag size={14} />
                         {product.price || t.product.priceContact}
                      </span>
+                     {product.originalPrice && (
+                       <span className="text-stone-400 line-through text-sm">{product.originalPrice}</span>
+                     )}
+                     {product.discount && (
+                       <span className="bg-yellow-100 text-yellow-800 text-xs font-bold px-2 py-1 rounded-md">
+                         {product.discount} OFF
+                       </span>
+                     )}
                    </div>
                 </div>
              </div>
@@ -134,14 +139,25 @@ export default function ProductDetailModal({ product, isOpen, onClose }: Product
 
           {/* Footer Actions */}
           <div className="p-6 md:p-8 bg-stone-50/50 border-t border-stone-100 space-y-3">
-            <a 
-              href="https://wa.me/6285324933864"
-              target="_blank"
-              className="flex items-center justify-center gap-2 w-full py-4 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 transition-all shadow-lg shadow-green-600/20 hover:shadow-green-600/30 active:scale-[0.98]"
-            >
-              <MessageCircle size={20} />
-              {t.product.modal.contactOrder}
-            </a>
+            {product.shopeeLink ? (
+              <a 
+                href={product.shopeeLink}
+                target="_blank"
+                className="flex items-center justify-center gap-2 w-full py-4 bg-orange-600 text-white font-bold rounded-xl hover:bg-orange-700 transition-all shadow-lg shadow-orange-600/20 active:scale-[0.98]"
+              >
+                <ShoppingCart size={20} />
+                {t.product.modal.buyShopee}
+              </a>
+            ) : (
+              <a 
+                href="https://wa.me/6285324933864"
+                target="_blank"
+                className="flex items-center justify-center gap-2 w-full py-4 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 transition-all shadow-lg shadow-green-600/20 active:scale-[0.98]"
+              >
+                <MessageCircle size={20} />
+                {t.product.modal.contactOrder}
+              </a>
+            )}
             
             <button 
               className="group flex items-center justify-center gap-2 w-full py-4 bg-white text-stone-700 font-bold rounded-xl hover:bg-stone-50 transition-all border border-stone-200 hover:border-stone-300 shadow-sm hover:shadow active:scale-[0.98]"

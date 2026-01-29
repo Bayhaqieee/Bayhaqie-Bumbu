@@ -3,20 +3,42 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { products, Product } from "@/lib/data";
+import { products as staticProducts, Product } from "@/lib/data";
 import ProductCard from "@/components/ProductCard";
 import ProductDetailModal from "@/components/ProductDetailModal";
-import { ShoppingCart, MessageCircle, Phone, MapPin, Globe } from "lucide-react";
+import { ShoppingCart, MessageCircle, Phone, MapPin, Globe, Loader2 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function Home() {
   const { t, lang, toggleLanguage } = useLanguage();
   const carouselRef = useRef<HTMLDivElement>(null);
+  
+  const [shopeeProducts, setShopeeProducts] = useState<Product[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   
-  // Feature the first 5 products for the carousel
-  const featuredProducts = products.slice(0, 5);
+  // Fetch Live Shopee Data
+  useEffect(() => {
+    async function fetchShopee() {
+      try {
+        const res = await fetch('/api/shopee');
+        const data = await res.json();
+        if (data.products && data.products.length > 0) {
+          setShopeeProducts(data.products);
+        } else {
+          // Fallback if API fails
+          setShopeeProducts(staticProducts.slice(0, 5));
+        }
+      } catch (error) {
+        console.error("Error loading shopee products", error);
+        setShopeeProducts(staticProducts.slice(0, 5));
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchShopee();
+  }, []);
 
   const handleOpenProduct = (product: Product) => {
     setSelectedProduct(product);
@@ -25,7 +47,7 @@ export default function Home() {
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
-    setTimeout(() => setSelectedProduct(null), 300); // Wait for animation
+    setTimeout(() => setSelectedProduct(null), 300);
   };
 
   // Auto-slide carousel logic
@@ -33,9 +55,8 @@ export default function Home() {
     const scrollContainer = carouselRef.current;
     if (!scrollContainer) return;
 
-    const scrollAmount = 300; // Approximate card width + gap
+    const scrollAmount = 300; 
     const interval = setInterval(() => {
-      // If we reached the end, scroll back to start
       if (scrollContainer.scrollLeft + scrollContainer.clientWidth >= scrollContainer.scrollWidth - 10) {
         scrollContainer.scrollTo({ left: 0, behavior: 'smooth' });
       } else {
@@ -113,7 +134,7 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Featured Carousel Section */}
+      {/* Top Selling Carousel Section (Live from Shopee) */}
       <section id="products" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-10">
           <div>
@@ -123,20 +144,27 @@ export default function Home() {
           <div className="h-[2px] flex-1 bg-gradient-to-r from-red-900/20 to-transparent ml-8 hidden sm:block"></div>
         </div>
 
-        {/* Carousel Container */}
-        <div 
-          ref={carouselRef}
-          className="flex gap-6 overflow-x-auto pb-8 snap-x snap-mandatory no-scrollbar scroll-smooth"
-        >
-          {featuredProducts.map((product) => (
-            <div key={product.id} className="min-w-[280px] sm:min-w-[320px] snap-start h-full">
-              <ProductCard product={product} onOpen={handleOpenProduct} />
-            </div>
-          ))}
-        </div>
+        {/* Loading State */}
+        {isLoading ? (
+          <div className="flex justify-center py-20">
+            <Loader2 className="animate-spin text-red-900" size={40} />
+          </div>
+        ) : (
+          /* Carousel Container */
+          <div 
+            ref={carouselRef}
+            className="flex gap-6 overflow-x-auto pb-8 snap-x snap-mandatory no-scrollbar scroll-smooth"
+          >
+            {shopeeProducts.map((product) => (
+              <div key={product.id} className="min-w-[280px] sm:min-w-[320px] snap-start h-full">
+                <ProductCard product={product} onOpen={handleOpenProduct} />
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
-      {/* Grid Section */}
+      {/* Grid Section (Catalog) */}
       <section className="py-16 bg-stone-50 border-t border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
            <div className="text-center mb-12">
@@ -145,7 +173,8 @@ export default function Home() {
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {products.map((product) => (
+            {/* Displaying static catalogue data here, or you could also fetch this */}
+            {staticProducts.map((product) => (
               <ProductCard key={product.id} product={product} onOpen={handleOpenProduct} />
             ))}
           </div>

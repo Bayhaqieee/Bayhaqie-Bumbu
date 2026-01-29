@@ -2,8 +2,12 @@ export interface Product {
   id: string;
   name: string;
   price: string;
+  originalPrice?: string; // New: For strikethrough price
+  discount?: string;      // New: e.g. "50%"
+  sold?: number;          // New: Sold count
   description: string;
   images: string[];
+  shopeeLink?: string;    // New: Direct link to product
 }
 
 export const content = {
@@ -22,8 +26,8 @@ export const content = {
       ctaContact: "Contact Supplier",
     },
     sections: {
-      featuredTitle: "Our Heritage",
-      featuredDesc: "Authentic spices processed with traditional methods.",
+      featuredTitle: "Top Selling Products", // Changed
+      featuredDesc: "Our most loved spices by customers across Indonesia.", // Changed
       catalogTitle: "Complete Catalogue",
     },
     footer: {
@@ -38,11 +42,13 @@ export const content = {
     product: {
       priceContact: "Contact for Price",
       viewDetails: "View Details",
+      sold: "sold",
       modal: {
         priceLabel: "Price",
         descLabel: "Description",
         askAi: "Ask AI",
         contactOrder: "Order via WhatsApp",
+        buyShopee: "Buy on Shopee", // New
         close: "Close"
       }
     }
@@ -62,8 +68,8 @@ export const content = {
       ctaContact: "Hubungi Kami",
     },
     sections: {
-      featuredTitle: "Warisan Kami",
-      featuredDesc: "Rempah asli yang diolah dengan metode tradisional.",
+      featuredTitle: "Produk Terlaris", // Changed
+      featuredDesc: "Rempah pilihan yang paling diminati pelanggan kami.", // Changed
       catalogTitle: "Katalog Lengkap",
     },
     footer: {
@@ -78,93 +84,47 @@ export const content = {
     product: {
       priceContact: "Hubungi Admin",
       viewDetails: "Lihat Detail",
+      sold: "terjual",
       modal: {
         priceLabel: "Harga",
         descLabel: "Deskripsi",
         askAi: "Tanya AI",
         contactOrder: "Pesan via WhatsApp",
+        buyShopee: "Beli di Shopee", // New
         close: "Tutup"
       }
     }
   },
 };
 
+// Fallback static data (kept for the grid section if fetch fails)
 export const products: Product[] = [
   {
     id: "asam_kandis",
     name: "Asam Kandis",
     price: "",
-    description: "Asam Kandis asli Sumatera yang dikeringkan sempurna. Memberikan rasa asam segar yang khas dan warna gelap alami pada masakan gulai dan rendang Anda. Dipetik dari buah Garcinia xanthochymus pilihan.",
+    description: "Asam Kandis asli Sumatera yang dikeringkan sempurna. Memberikan rasa asam segar yang khas dan warna gelap alami pada masakan gulai dan rendang Anda.",
     images: ["/assets/asam_kandis.webp", "/assets/asam_kandis_karung.webp", "/assets/asam_kandis_size.webp"]
   },
   {
     id: "asam_kunci",
     name: "Asam Kunci",
     price: "",
-    description: "Rempah temu kunci berkualitas tinggi dengan aroma yang kuat dan segar. Sangat cocok untuk masakan sayur bening, olahan ikan, dan bumbu tradisional lainnya untuk menghilangkan bau amis.",
+    description: "Rempah temu kunci berkualitas tinggi dengan aroma yang kuat dan segar. Sangat cocok untuk masakan sayur bening, olahan ikan, dan bumbu tradisional lainnya.",
     images: ["/assets/asam_kunci.webp", "/assets/asam_kunci_behind.webp", "/assets/asam_kunci_set.webp", "/assets/asam_kunci_side.webp"]
-  },
-  {
-    id: "asam_nanas",
-    name: "Asam Nanas",
-    price: "",
-    description: "Potongan asam nanas kering yang memberikan sensasi asam manis alami. Diproses secara higienis untuk menjaga kualitas rasa dan ketahanan simpan.",
-    images: ["/assets/asam_nanas.webp", "/assets/asam_nanas_behind.webp", "/assets/asam_nanas_top.webp"]
-  },
-  {
-    id: "bumbu_cap_rumah_minang",
-    name: "Bumbu Cap Rumah Minang",
-    price: "",
-    description: "Racikan bumbu serbaguna khas Rumah Minang. Dibuat dari campuran rempah-rempah rahasia keluarga yang menghasilkan aroma gulai kental yang menggugah selera.",
-    images: ["/assets/bumbu_cap_rumah_minang.webp"]
-  },
-  {
-    id: "bumbu_gulai_aroma_spesial",
-    name: "Bumbu Gulai Aroma Spesial",
-    price: "",
-    description: "Campuran rempah premium khusus untuk Gulai. Memiliki profil aroma yang lebih tajam dan kompleks, cocok untuk gulai ayam, ikan, maupun nangka kapau.",
-    images: ["/assets/bumbu_gulai_aroma_spesial.webp", "/assets/bumbu_gulai_aroma_spesial_2.webp"]
-  },
-  {
-    id: "bumbu_gulai_tjik_oneh",
-    name: "Bumbu Gulai Tjik Oneh",
-    price: "",
-    description: "Bumbu legendaris 'Tjik Oneh' yang dikenal kehalusannya. Menghadirkan cita rasa gulai klasik Padang yang creamy dan gurih tanpa rasa pedas yang berlebihan.",
-    images: ["/assets/bumbu_gulai_tjik_oneh.webp"]
-  },
-  {
-    id: "bumbu_gule_tjik_oneh",
-    name: "Bumbu Gule Tjik Oneh",
-    price: "",
-    description: "Varian bumbu gule dengan karakter rempah Jawa-Sumatera yang seimbang. Cocok untuk olahan daging kambing maupun sapi dengan kuah santan encer maupun kental.",
-    images: ["/assets/bumbu_gule_tjik_oneh.webp"]
-  },
-  {
-    id: "bumbu_kambing_cap_udang",
-    name: "Bumbu Kambing Cap Udang",
-    price: "",
-    description: "Spesialis bumbu olahan daging kambing. Efektif menghilangkan aroma prengus pada daging dan memberikan rasa kari yang kuat dan pedas hangat.",
-    images: ["/assets/bumbu_kambing_cap_udang.webp", "/assets/bumbu_kambing_cap_udang_behin.webp", "/assets/bumbu_kambing_cap_udang_behind_2.webp", "/assets/bumbu_kambing_cap_udang_sid.webp"]
   },
   {
     id: "bumbu_rendang_aroma_spesial",
     name: "Bumbu Rendang Aroma Spesial",
     price: "",
-    description: "Raja segala bumbu. Racikan spesial untuk Rendang dengan komposisi lengkuas, serai, dan rempah kering yang pas untuk proses 'marandang' yang lama hingga menghasilkan dedak rendang yang hitam berminyak.",
+    description: "Raja segala bumbu. Racikan spesial untuk Rendang dengan komposisi lengkuas, serai, dan rempah kering yang pas untuk proses 'marandang' yang lama.",
     images: ["/assets/bumbu_rendang_aroma_spesial.webp", "/assets/bumbu_rendang_aroma_spesial_behind.webp"]
   },
   {
-    id: "bumbu_rendang_tjik_oneh",
-    name: "Bumbu Rendang Tjik Oneh",
+    id: "bumbu_gulai_tjik_oneh",
+    name: "Bumbu Gulai Tjik Oneh",
     price: "",
-    description: "Bumbu rendang versi Tjik Oneh yang lebih menonjolkan rasa manis-gurih kelapa dan rempah kayu manis serta pala. Favorit keluarga.",
-    images: ["/assets/bumbu_rendang_tjik_oneh.webp"]
-  },
-  {
-    id: "bumbu_salero_padang",
-    name: "Bumbu Salero Padang",
-    price: "",
-    description: "Bumbu instan siap pakai untuk masakan sehari-hari dengan cita rasa Salero Padang. Praktis, higienis, dan dijamin lamak bana.",
-    images: ["/assets/bumbu_salero_padang.webp", "/assets/bumbu_salero_padang_2.webp"]
+    description: "Bumbu legendaris 'Tjik Oneh' yang dikenal kehalusannya. Menghadirkan cita rasa gulai klasik Padang yang creamy dan gurih.",
+    images: ["/assets/bumbu_gulai_tjik_oneh.webp"]
   }
 ];
