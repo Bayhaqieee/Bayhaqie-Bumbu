@@ -146,4 +146,36 @@ const candleShell: Art = (q) => {
   return p("#4b2d1c", o) + p("#7b5035", ...[0, 1, 2, 3, 4, 5].map((n) => { const a = PI + n * 0.42; return ribbon([[cos(a) * 84, sin(a) * 78], [cos(a + 0.2) * 83, sin(a + 0.2) * 78], [cos(a + 0.34) * 84, sin(a + 0.34) * 78]], (t) => 6 * bump(t)); })) + p("#24130b", oval(0, 2, 70, 65)) + g(0, y, 0.72, mix(-10, 16, q), candle(q, 0));
 };
 
+/* ================= kulit kayu, rimpang, daun ================= */
+const quill: Art = (q, i) => {
+  const c = i % 2 ? ink("#a85425", "#72300f", "#ea9d5c", "#481a08") : ink("#bf6930", "#833c14", "#f5b271", "#532009"), o = mix(1, 5, q);
+  const tube = (m: number) => { const y = m * (17 + o), b = body([-97, y], [-40, y + (i % 2 ? 2 : -2)], [20, y], [74, y], () => 17), r0 = 17, sp = ribbon(pts(16, (t) => { const a = m * (-PI / 2 + t * 4 * PI) + q * 1.3 * m, r = mix(r0 - 2, 2.5, t); return [74 + cos(a) * r * 0.62, y + sin(a) * r]; }), 3.4);
+    return p(c.b, between([b(0, -1), b(0.3, -1), b(0.6, -1), b(1, -1)], [b(0, 1), b(0.3, 1), b(0.6, 1), b(1, 1)]), oval(-97, y, 7, 17)) + p(c.s, between([b(0, 0.3), b(0.3, 0.2), b(0.6, 0.3), b(1, 0.25)], [b(0, 1), b(0.3, 1), b(0.6, 1), b(1, 1)]))
+      + p(c.l, along(b, -0.55, 6, 0.03, 0.52), along(b, -0.6, 5, 0.6, 0.94)) + p(c.k, along(b, -0.1, 2.6, 0.1, 0.44), along(b, 0.5, 2.6, 0.3, 0.8), along(b, 0.02, 2.4, 0.55, 0.9)) + p(c.k, oval(74, y, 11, 17)) + p(c.l, sp); };
+  return tube(-1) + tube(1);
+};
+/** Ruas rimpang: berbuku, ujungnya bisa dipotong. */
+const root = (c: Ink, w: number, e: number, u0: number, cut: [string, string] | null, a: P, z: P, rings = 7, tip = ""): string => {
+  const dx = z[0] - a[0], dy = z[1] - a[1], l = hypot(dx, dy), nx = -dy / l, ny = dx / l, at = (t: number, k: number): P => [a[0] + dx * t + nx * e * k, a[1] + dy * t + ny * e * k];
+  const b = body(a, at(0.33, 1), at(0.66, 1), z, (u) => w * (1 + sin(u * 13 + u0) * 0.07) * Math.pow(max(0, 1 - (2 * u - 1) ** 6), 0.5)), r = Array.from({ length: rings }, (_, n) => 0.12 + (n * 0.78) / rings + rnd(n + u0) * 0.03), f = b(0.965, 0), ang = (Math.atan2(z[1] - at(0.66, 1)[1], z[0] - at(0.66, 1)[0]) * 180) / PI;
+  return p(c.b, whole(b)) + (tip ? p(tip, strip(b, -1, 1, 0.8, 1)) : "") + p(c.s, strip(b, (u) => 0.36 + sin(u * 12) * 0.06, 1)) + p(c.k, ...r.map((u, n) => ring(b, u, w * 0.13, n % 3 === 1 ? -0.5 : -0.98, n % 3 === 2 ? 0.5 : 0.98))) + p(c.l, ...r.slice(0, -1).map((u, n) => along(b, -0.58, w * 0.26, u + 0.035, (r[n + 1] ?? 1) - 0.005, 4)))
+    + (cut ? p(c.k, oval(f[0], f[1], w * 0.5, w * 0.98, ang)) + p(cut[0], oval(f[0], f[1], w * 0.42, w * 0.86, ang)) + p(cut[1], oval(f[0], f[1], w * 0.25, w * 0.56, ang)) + p(cut[0], oval(f[0], f[1], w * 0.17, w * 0.42, ang)) : "");
+};
+const coin = (skin: string, rim: string, flesh: string, core: string): Art => (q, i) => {
+  const e = (k: number, j: number) => blob(pts(11, (t) => { const a = t * 2 * PI * (11 / 12); return [cos(a) * k * (1 + (rnd(j * 12 + ((t * 11) | 0)) - 0.5) * 0.08), sin(a) * k * mix(0.96, 0.66, q)]; })), sq = mix(0.96, 0.66, q);
+  return g(4, 9, 1, i * 30, p(skin, e(88, i))) + g(0, 0, 1, i * 30, p(rim, e(88, i)) + p(flesh, e(77, i)) + p(core, ribbon(pts(14, (t) => { const a = t * 2 * PI; return [cos(a) * 49, sin(a) * 49 * sq]; }), 4), ...Array.from({ length: 13 }, (_, n) => { const a = n * 2.4, r = 9 * sqrt(n) * 1.15; return oval(cos(a) * r, sin(a) * r * sq, 3.6, 3 * sq); }), ...Array.from({ length: 10 }, (_, n) => { const a = n * 0.628 + 0.2; return ribbon([[cos(a) * 57, sin(a) * 57 * sq], [cos(a + 0.03) * 63, sin(a + 0.03) * 63 * sq], [cos(a) * 70, sin(a) * 70 * sq]], (t) => 4 * bump(t)); })));
+};
+const TUR = ink("#cf8420", "#935010", "#ffc55c", "#653208"), GIN = ink("#d9ae72", "#a4753c", "#f8dcab", "#7a4f20"), GAL = ink("#d98a68", "#a14c39", "#ffcfae", "#74271f");
+const turmeric: Art = (q, i) => root(TUR, 23, mix(-34, 26, q), i, ["#ff8a00", "#ffb52e"], [6, 6], [mix(38, 52, q), -62], 4) + root(TUR, 28, mix(30, -22, q), i + 2, ["#ff8a00", "#ffb52e"], [-94, 18], [92, 16]);
+const turSlice = coin("#7d3f08", "#b86f16", "#ff9a12", "#ffc64d");
+const ginger: Art = (q) => { const s = mix(-7, 9, q), cut: [string, string] = ["#f7dc8d", "#e8bd55"]; return root(GIN, 25, 8, 1, null, [-44, 4], [-66 - s, -72], 4) + root(GIN, 24, -8, 3, cut, [10, 4], [22 + s, -80], 4) + root(GIN, 25, 6, 5, null, [44, 12], [82 + s, -52], 4) + root(GIN, 22, -6, 2, null, [-6, 16], [-26 + s, 76], 4) + root(GIN, 34, mix(9, -7, q), 4, cut, [-98, 22], [98, 24], 7); };
+const ginSlice = coin("#8d6230", "#c4945a", "#fae6a6", "#dcb35a");
+const galangal: Art = (q) => { const cut: [string, string] = ["#fff0d2", "#eec79a"]; return root(GAL, 24, mix(-10, 12, q), 2, null, [-22, 2], [-40 + q * 12, -82], 5, "#f0506e") + root(GAL, 34, mix(-12, 12, q), 5, cut, [-98, 24], [92, 14], 8); };
+const galSlice = coin("#7d2d24", "#cf7257", "#fff0d2", "#e5b98a");
+const leaf: Art = (q, i) => {
+  const c = i % 2 ? ink("#86953a", "#5c6b20", "#c9d072", "#38440f") : ink("#9aa63f", "#6d7a26", "#dce07e", "#434f12"), e = mix(-26, 26, q), k = mix(47, 35, q), b = body([-80, 6 + e * 0.3], [-26, -e], [34, -e], [98, e * 0.7], (u) => k * Math.pow(max(0, sin(PI * Math.pow(max(0, u), 0.86))), 0.86)), z = b(0, 0), A: string[] = [], B: string[] = [];
+  for (let n = 0; n < 6; n++) { const u = 0.1 + n * 0.125; for (const m of [-1, 1]) { const d = ribbon(pts(4, (t) => b(min(0.985, u + t * 0.13 + t * t * 0.04), m * t * 0.88)), (t) => 3.6 * (1 - t * 0.85)); (m < 0 ? A : B).push(d); } }
+  return p(c.k, ribbon([[-102, 20 + e * 0.6], [-92, 11 + e * 0.4], [z[0] + 4, z[1]]], 6)) + p(c.b, whole(b)) + p(c.s, strip(b, 0, 1)) + p(c.l, strip(b, -1, (u) => -1 + 0.2 * bump(u), 0.2, 0.86)) + p("#e6e694", ...A, along(b, 0, 6, 0, 0.99)) + p("#a4af50", ...B);
+};
+
 export {};
