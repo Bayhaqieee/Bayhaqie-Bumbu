@@ -178,4 +178,47 @@ const leaf: Art = (q, i) => {
   return p(c.k, ribbon([[-102, 20 + e * 0.6], [-92, 11 + e * 0.4], [z[0] + 4, z[1]]], 6)) + p(c.b, whole(b)) + p(c.s, strip(b, 0, 1)) + p(c.l, strip(b, -1, (u) => -1 + 0.2 * bump(u), 0.2, 0.86)) + p("#e6e694", ...A, along(b, 0, 6, 0, 0.99)) + p("#a4af50", ...B);
 };
 
-export {};
+/* ================= susunan ================= */
+type Put = [art: Art, x: number, y: number, s: number, r: number, i: number, dx?: number, dy?: number, dr?: number];
+/** Butir bergantian pose, sehingga tumpukan tampak hidup dan tidak bergerak serempak. */
+const pile = (list: Put[]): Art => (q) => list.map(([a, x, y, s, r, i, dx = 0, dy = 0, dr = 0], n) => g(x + dx * q, y + dy * q, s, r + dr * q, a(n % 2 ? 1 - q : q, i))).join("");
+const heap = (a: Art, s: number, extra: Put[] = []): Art => pile([[a, -62, -44, s * 0.9, 20, 1, -5, -9, -12], [a, 62, -46, s * 0.9, 70, 2, 5, -7, 14], [a, 0, -78, s * 0.88, 200, 3, 0, -14, 20], [a, -118, 24, s * 0.94, 140, 4, -7, 0, -16], [a, 118, 24, s * 0.94, 250, 5, 7, 0, 16], [a, 2, -6, s, 0, 6, 0, -8, -10], [a, -60, 52, s, 90, 7, -4, 3, 12], [a, 62, 54, s, 300, 8, 4, 3, -12], ...extra]);
+const SET: Record<string, [main: Art, one: Art, two: Art]> = {
+  ketumbar: [heap(cori, 0.68), cori, cori],
+  "cabai-kering": [pile([[chilli, 14, -72, 1.4, 4, 1, 6, -8, -8], [chilli, -10, 78, 1.4, 14, 1, -6, 8, 8], [chilli, 0, 2, 1.75, -14, 0, 0, 0, 7]]), chilli, chilli],
+  kapulaga: [pile([[cardamom, -104, 10, 1.12, -38, 1, -8, 4, -8], [cardamom, 104, 10, 1.12, 38, 2, 8, 4, 8], [cardamom, 0, -4, 1.42, 4, 9, 0, -4, -8]]), cardamom, cardamom],
+  "kayu-manis": [pile([[quill, 4, -56, 1.5, 9, 1, 6, -7, 3], [quill, -6, 52, 1.5, 6, 1, -6, 5, -4], [quill, 0, 0, 1.72, -20, 0, 0, -3, 5]]), quill, quill],
+  "lada-hitam": [heap(blk, 0.68, [[blkCut, 2, 74, 0.62, 10, 0, 0, 8, 24]]), blk, blkCut],
+  "bunga-lawang": [pile([[star, -122, -66, 0.68, 12, 1, -8, -5, 24], [star, 124, 70, 0.72, 0, 2, 8, 5, -24], [star, 0, 0, 1.44, 8, 0, 0, 0, 16]]), star, star],
+  cengkih: [pile([[clove, -84, 8, 1.2, -34, 0, -10, 2, -8], [clove, 84, 8, 1.2, 34, 0, 10, 2, 8], [clove, 0, 0, 1.44, 2, 0, 0, -6, -4]]), clove, clove],
+  jintan: [pile([[cumin, -88, -56, 1.02, 52, 0, -6, -5, 8], [cumin, 88, -58, 1.02, -50, 1, 6, -5, -8], [cumin, 0, -84, 1.02, -8, 0, 0, -9, 10], [cumin, -100, 28, 1.08, -14, 1, -8, 0, -8], [cumin, 100, 26, 1.08, 16, 0, 8, 0, 8], [cumin, -34, -14, 1.18, 32, 1, -3, -5, -9], [cumin, 44, -2, 1.18, -40, 0, 3, -5, 9], [cumin, 2, 62, 1.24, 4, 1, 0, 5, -6]]), cumin, cumin],
+  pala: [pile([[nut, -84, -22, 1.16, -24, 0, -7, -3, -10], [nut, 92, -26, 1.12, 34, 1, 7, -3, 10], [nutCut, 6, 26, 1.3, 78, 0, 0, 4, -12]]), nut, nutCut],
+  kunyit: [pile([[turmeric, 0, 14, 1.72, -8, 0, 0, -5, 6], [turSlice, -118, 96, 0.6, 0, 1, -6, 4, 30], [turSlice, 112, 92, 0.5, 0, 2, 6, 4, -30]]), turmeric, turSlice],
+  "daun-salam": [pile([[leaf, -58, -34, 1.44, 218, 1, -5, -5, 10], [leaf, 64, -36, 1.44, -38, 1, 5, -5, -10], [leaf, 4, 34, 1.72, -10, 0, 0, 4, 8]]), leaf, leaf],
+  kemiri: [pile([[candle, -88, -44, 0.98, -20, 0, -6, -8, -14], [candle, 86, -46, 0.98, 30, 1, 6, -8, 14], [candle, 0, -60, 0.98, 160, 1, 0, -12, 12], [candle, -100, 50, 1, 70, 0, -7, 3, 12], [candle, 104, 50, 1, -60, 1, 7, 3, -12], [candleShell, 2, 38, 1.16, 0, 0, 0, 3, -8]]), candle, candleShell],
+  "lada-putih": [heap(wht, 0.68), wht, wht],
+  "adas-manis": [pile([[fennel, -92, -34, 1.1, 58, 0, -6, -5, 8], [fennel, 92, -36, 1.1, -56, 1, 6, -5, -8], [fennel, -38, -34, 1.18, 74, 1, -3, -6, -8], [fennel, 40, -34, 1.18, -72, 0, 3, -6, 8], [fennel, 0, 20, 1.36, 90, 0, 0, -7, 6]]), fennel, fennel],
+  jahe: [pile([[ginger, 6, -8, 1.7, -6, 0, 0, -5, 5], [ginSlice, -128, 82, 0.62, 0, 1, -6, 5, 30], [ginSlice, 118, 88, 0.52, 0, 2, 6, 4, -30]]), ginger, ginSlice],
+  "cabai-jawa": [pile([[longPepper, 0, -66, 1.54, 10, 0, 6, -8, -4], [longPepper, 4, 66, 1.54, 14, 0, -6, 6, 4], [longPepper, 0, 0, 1.78, -16, 0, 0, 0, 6]]), longPepper, longPepper],
+  kelabat: [heap(fenu, 0.72), fenu, fenu],
+  lengkuas: [pile([[galangal, 0, -14, 1.6, -8, 0, 0, -6, 5], [galSlice, -112, 78, 0.64, 0, 1, -6, 5, 30], [galSlice, 34, 92, 0.56, 0, 2, 4, 5, -30]]), galangal, galSlice],
+};
+/** n 0 = susunan utama (400 x 300), 1 dan 2 = satu butir (200 x 200), keduanya berpusat di 0,0 */
+export const spiceArt = (id: string, n: 0 | 1 | 2, pose: number) => SET[id][n](pose, n === 0 ? 0 : n);
+export const spiceBox = (n: 0 | 1 | 2) => (n ? "-112 -112 224 224" : "-200 -160 400 320");
+
+/* ---- penggerak ---- */
+const memo = new Map<string, [string, string]>();
+const pair = (id: string, n: 0 | 1 | 2) => { const k = id + n; let v = memo.get(k); if (!v) memo.set(k, (v = [spiceArt(id, n, 0), spiceArt(id, n, 1)])); return v; };
+const ATTR = / (d|transform)="([^"]*)"/g, NUM = /-?\d+(?:\.\d+)?/g;
+/** Pasang gambar di elemen svg; hasilnya fungsi untuk mengatur pose. */
+export function rig(el: Element, id: string, n: 0 | 1 | 2) {
+  const [a, b] = pair(id, n); el.innerHTML = a;
+  const nodes = el.querySelectorAll("[d],[transform]"), B = [...b.matchAll(ATTR)], move: { e: Element; k: string; s: string[]; a: number[]; z: number[] }[] = [];
+  [...a.matchAll(ATTR)].forEach((m, i) => { if (m[2] === B[i][2]) return; const z = B[i][2].match(NUM)!.map(Number), q = m[2].match(NUM)!.map(Number); if (z.length === q.length) move.push({ e: nodes[i], k: m[1], s: m[2].split(NUM), a: q, z }); });
+  let last = 0;
+  return (v: number) => {
+    if (Math.abs(v - last) < 0.004) return; last = v;
+    for (const m of move) { let o = m.s[0]; for (let i = 0; i < m.a.length; i++) o += Math.round((m.a[i] + (m.z[i] - m.a[i]) * v) * 100) / 100 + m.s[i + 1]; m.e.setAttribute(m.k, o); }
+  };
+}
