@@ -16,12 +16,17 @@ const d = (id: string, nid: string, nen: string, part: Part, uid: string, uen: s
 
 export const DRY: Dry[] = [
   d("ketumbar", "Ketumbar", "Coriander seed", "biji", "Dasar gulai, rendang, dan tempe goreng", "The base of gulai and rendang", "rows", "#c9b8ff", "#4a22c9"),
+  d("cabai-kering", "Cabai kering", "Dried chilli", "buah", "Warna dan pedas untuk rendang dan balado", "Colour and heat for rendang and balado", "band", "#ffe9c4", "#0f7d74"),
+  d("kapulaga", "Kapulaga", "Cardamom", "buah", "Harum untuk gulai, kari, dan minuman hangat", "Fragrance for gulai, curry and warm drinks", "burst", "#ff8a5c", "#ffe9a8"),
   d("lada-hitam", "Lada hitam", "Black pepper", "biji", "Daging panggang dan saus lada hitam", "Grilled meat and black pepper sauce", "rows", "#ffc21a", "#ff5436"),
+  d("bunga-lawang", "Bunga lawang", "Star anise", "buah", "Rendang, soto, dan semur", "Rendang, soto and semur", "burst", "#a9d4ff", "#1f3fd1"),
+  d("cengkih", "Cengkih", "Clove", "buah", "Semur, gulai, dan kue kering", "Semur, gulai and biscuits", "band", "#ffe768", "#d8321a"),
   d("jintan", "Jintan", "Cumin", "biji", "Teman ketumbar untuk gulai dan sate", "Coriander’s partner in gulai and satay", "giant", "#d5f04a", "#1c6b3a"),
   d("pala", "Pala", "Nutmeg", "biji", "Sop, semur, dan rendang", "Soups, semur and rendang", "burst", "#1fa56b", "#ffe768"),
   d("kemiri", "Kemiri", "Candlenut", "biji", "Mengentalkan gulai dan opor", "Thickens gulai and opor", "rows", "#7fa6ff", "#fff3cf"),
   d("lada-putih", "Lada putih", "White pepper", "biji", "Sop, soto, dan tumisan", "Soups, soto and stir-fries", "giant", "#e4371f", "#ffd34d"),
   d("adas-manis", "Adas manis", "Fennel seed", "biji", "Wangi khas gulai dan kari", "The sweet note in gulai and curry", "band", "#bba8ff", "#17100e"),
+  d("cabai-jawa", "Cabai jawa", "Javanese long pepper", "buah", "Pedas hangat untuk rendang dan jamu", "Warm heat for rendang and jamu", "rows", "#ffdcab", "#e4371f"),
   d("kelabat", "Kelabat", "Fenugreek", "biji", "Kari dan gulai ala Melayu", "Malay-style curry and gulai", "giant", "#cfe0ff", "#2b3fd6"),
 ];
 export const dryById = (id: string) => DRY.find((x) => x.id === id);
