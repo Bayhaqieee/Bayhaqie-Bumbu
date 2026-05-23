@@ -1,8 +1,3 @@
 import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
-  /* config options here */
-  reactCompiler: true,
-};
-
+const nextConfig: NextConfig = { reactStrictMode: true, turbopack: { root: __dirname } };
 export default nextConfig;
