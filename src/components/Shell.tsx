@@ -10,6 +10,7 @@ const LINKS: { href: string; t: { id: string; en: string } }[] = [
   { href: "/produk", t: { id: "Produk", en: "Products" } },
   { href: "/resep", t: { id: "Resep", en: "Recipes" } },
   { href: "/tentang", t: { id: "Tentang", en: "About" } },
+  { href: "/kontak", t: { id: "Kontak", en: "Contact" } },
 ];
 const HELLO = { id: "Halo Bayhaqie Bumbu, saya mau tanya produk.", en: "Hello Bayhaqie Bumbu, I have a question about your products." };
 
