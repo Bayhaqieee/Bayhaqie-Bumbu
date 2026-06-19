@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { DISHES, products } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
 import Card from "@/components/Card";
+import Shelf from "@/components/Shelf";
 
 export default function Home() {
   const { tx } = useLang();
@@ -22,6 +23,7 @@ export default function Home() {
   return (
     <>
       <section className="page wrap"><h1>{tx({ id: "Asam dan bumbu masakan Minang", en: "Tamarind and spices for Minang cooking" })}</h1></section>
+      <Shelf />
       <section className="dish" aria-labelledby="dish-h">
         <div className="wrap">
           <h2 id="dish-h">{tx({ id: "Mau masak apa?", en: "What are you cooking?" })}</h2>
