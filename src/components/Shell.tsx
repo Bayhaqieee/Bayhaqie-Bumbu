@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { SHOPEE, wa, WA_SHOW } from "@/lib/data";
 import { MARK_B, MARK_LEAF } from "@/lib/logo";
 import { useLang } from "@/lib/i18n";
+import { replayOpening } from "./Hero";
 
 const LINKS: { href: string; t: { id: string; en: string } }[] = [
   { href: "/produk", t: { id: "Produk", en: "Products" } },
@@ -49,6 +50,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           <div className="foot-links">
             <nav aria-label={tx({ id: "Menu bawah", en: "Footer menu" })}>{nav}</nav>
             <p><a href={wa(tx(HELLO))} target="_blank" rel="noopener noreferrer">{WA_SHOW}</a><br /><a href={SHOPEE} target="_blank" rel="noopener noreferrer">Shopee duta_5910</a><br />{tx({ id: "Jakarta Timur, Indonesia", en: "East Jakarta, Indonesia" })}</p>
+            {path === "/" && <button className="replay" onClick={() => { window.scrollTo({ top: 0, behavior: "instant" }); replayOpening(); }}>{tx({ id: "Putar ulang pembuka", en: "Replay the opening" })}</button>}
           </div>
         </div>
       </footer>
