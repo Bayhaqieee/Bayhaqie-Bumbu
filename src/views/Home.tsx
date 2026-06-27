@@ -5,6 +5,7 @@ import { DISHES, products } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
 import Card from "@/components/Card";
 import Hero from "@/components/Hero";
+import Box from "@/components/Box";
 import Shelf from "@/components/Shelf";
 
 export default function Home() {
@@ -24,6 +25,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <Box />
       <Shelf />
       <section className="dish" aria-labelledby="dish-h">
         <div className="wrap">
