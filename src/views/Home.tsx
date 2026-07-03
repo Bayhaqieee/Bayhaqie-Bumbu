@@ -6,6 +6,7 @@ import { useLang } from "@/lib/i18n";
 import Card from "@/components/Card";
 import Hero from "@/components/Hero";
 import Box from "@/components/Box";
+import Roar from "@/components/Roar";
 import Shelf from "@/components/Shelf";
 
 export default function Home() {
@@ -27,6 +28,7 @@ export default function Home() {
       <Hero />
       <Box />
       <Shelf />
+      <Roar />
       <section className="dish" aria-labelledby="dish-h">
         <div className="wrap">
           <h2 id="dish-h">{tx({ id: "Mau masak apa?", en: "What are you cooking?" })}</h2>
