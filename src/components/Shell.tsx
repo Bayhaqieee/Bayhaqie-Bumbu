@@ -9,6 +9,7 @@ import { replayOpening } from "./Hero";
 
 const LINKS: { href: string; t: { id: string; en: string } }[] = [
   { href: "/produk", t: { id: "Produk", en: "Products" } },
+  { href: "/rempah", t: { id: "Rempah kering", en: "Dry spices" } },
   { href: "/resep", t: { id: "Resep", en: "Recipes" } },
   { href: "/tentang", t: { id: "Tentang", en: "About" } },
   { href: "/kontak", t: { id: "Kontak", en: "Contact" } },
