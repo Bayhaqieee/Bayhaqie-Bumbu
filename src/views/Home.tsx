@@ -8,6 +8,7 @@ import Hero from "@/components/Hero";
 import Box from "@/components/Box";
 import Roar from "@/components/Roar";
 import Shelf from "@/components/Shelf";
+import Stage from "@/components/Stage";
 
 export default function Home() {
   const { tx } = useLang();
@@ -28,6 +29,7 @@ export default function Home() {
       <Hero />
       <Box />
       <Shelf />
+      <Stage />
       <Roar />
       <section className="dish" aria-labelledby="dish-h">
         <div className="wrap">
