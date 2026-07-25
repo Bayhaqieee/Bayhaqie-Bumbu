@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { byId, DISHES, products, recipes, SHOPEE, wa } from "@/lib/data";
+import { byId, DISHES, products, recipes, SHOPEE, wa, waPhoto } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
 import Card from "@/components/Card";
 import Etiket from "@/components/Etiket";
@@ -38,6 +38,7 @@ export default function ProductView({ id }: { id: string }) {
               <a className="btn wa" href={wa(tx({ id: `Halo Bayhaqie Bumbu, saya mau tanya harga dan stok ${p.name}.`, en: `Hello Bayhaqie Bumbu, could you tell me the price and stock of ${p.name}?` }))} target="_blank" rel="noopener noreferrer">{tx({ id: "Tanya harga di WhatsApp", en: "Ask the price on WhatsApp" })}</a>
               <a className="btn line" href={SHOPEE} target="_blank" rel="noopener noreferrer">{tx({ id: "Buka toko Shopee", en: "Open our Shopee store" })}</a>
             </div>
+            <p className="ask-photo">{tx({ id: "Mau lihat barang terbarunya?", en: "Want to see the current stock?" })} <a href={waPhoto([p.name], tx)} target="_blank" rel="noopener noreferrer">{tx({ id: "Minta foto asli", en: "Ask for real photos" })}</a></p>
           </div>
         </div>
       </section>
