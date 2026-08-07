@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://bayhaqie-bumbu.vercel.app"),
   title: { default: "Bayhaqie Bumbu, asam jawa dan bumbu Minang dari Jakarta", template: "%s | Bayhaqie Bumbu" },
   description: "Asam jawa, asam kandis, bumbu rendang dan gulai, serta rempah kering. Cek ongkir ke seluruh Indonesia dan luar negeri, pesan lewat WhatsApp. Indonesian tamarind and Minang spices.",
+  openGraph: { type: "website", locale: "id_ID", alternateLocale: "en_US", siteName: "Bayhaqie Bumbu", images: ["/assets/bumbu_salero_padang_2.webp"] },
 };
 export const viewport: Viewport = { themeColor: "#100e0d" };
 
