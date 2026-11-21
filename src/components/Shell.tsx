@@ -27,6 +27,7 @@ export default function Shell({ children }: { children: ReactNode }) {
     document.documentElement.style.overflow = "hidden"; window.addEventListener("keydown", esc);
     return () => { document.documentElement.style.overflow = ""; window.removeEventListener("keydown", esc); };
   }, [open]);
+  if (path.startsWith("/dasbor")) return <>{children}</>;
   const nav = LINKS.map((l) => <Link key={l.href} href={l.href} aria-current={path.startsWith(l.href) ? "page" : undefined} onClick={() => setOpen(false)}>{tx(l.t)}</Link>);
   return (
     <>
@@ -52,6 +53,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           <div className="foot-links">
             <nav aria-label={tx({ id: "Menu bawah", en: "Footer menu" })}>{nav}</nav>
             <p><a href={wa(tx(HELLO))} target="_blank" rel="noopener noreferrer">{WA_SHOW}</a><br /><a href={SHOPEE} target="_blank" rel="noopener noreferrer">Shopee duta_5910</a><br />{tx({ id: "Jakarta Timur, Indonesia", en: "East Jakarta, Indonesia" })}</p>
+            <p><Link href="/dasbor">{tx({ id: "Dasbor pemilik", en: "Owner dashboard" })}</Link></p>
             {path === "/" && <button className="replay" onClick={() => { window.scrollTo({ top: 0, behavior: "instant" }); replayOpening(); }}>{tx({ id: "Putar ulang pembuka", en: "Replay the opening" })}</button>}
           </div>
         </div>
