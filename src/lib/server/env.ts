@@ -1,0 +1,29 @@
+import "server-only";
+
+const get = (name: string) => process.env[name]?.trim() || "";
+
+export const shopeeEnv = () => {
+  const partnerId = Number(get("SHOPEE_PARTNER_ID")), partnerKey = get("SHOPEE_PARTNER_KEY"), shopId = Number(get("SHOPEE_SHOP_ID"));
+  if (!partnerId || !partnerKey || !shopId) return null;
+  const sandbox = get("SHOPEE_ENV") === "sandbox";
+  return {
+    partnerId, partnerKey, shopId,
+    host: get("SHOPEE_HOST") || (sandbox ? "https://openplatform.sandbox.test-stable.shopee.sg" : "https://partner.shopeemobile.com"), // SHOPEE_HOST hanya untuk pengujian
+    syncFrom: /^\d{4}-\d{2}-\d{2}$/.test(get("SHOPEE_SYNC_FROM")) ? get("SHOPEE_SYNC_FROM") : `${new Date().getUTCFullYear() - 1}-01-01`,
+  };
+};
+export type ShopeeEnv = NonNullable<ReturnType<typeof shopeeEnv>>;
+
+export const dbEnv = () => {
+  const url = get("SUPABASE_URL").replace(/\/+$/, ""), key = get("SUPABASE_SERVICE_ROLE_KEY");
+  return url && key ? { url, key } : null;
+};
+
+/** Kata sandi pendek dan rahasia sesi pendek dianggap belum diatur, supaya dasbor tidak terbuka karena salah isi. */
+export const ownerEnv = () => {
+  const password = get("DASHBOARD_PASSWORD"), secret = get("SESSION_SECRET");
+  return password.length >= 12 && secret.length >= 32 ? { password, secret } : null;
+};
+
+export const siteUrl = () => get("SITE_URL").replace(/\/+$/, "") || "http://localhost:3000";
+export const cronSecret = () => get("CRON_SECRET");
