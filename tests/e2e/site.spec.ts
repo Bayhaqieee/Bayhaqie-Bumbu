@@ -1,0 +1,31 @@
+import { expect, test, type Page } from "@playwright/test";
+const U = "http://localhost:3101";
+const open = async (p: Page, path: string) => { await p.addInitScript(() => sessionStorage.setItem("bumbu-opened", "1")); await p.goto(U + path); await p.waitForSelector("#isi"); };
+const text = async (p: Page, sel: string) => decodeURIComponent((await p.locator(sel).first().getAttribute("href")) ?? "");
+const PAGES = ["/", "/produk", "/rempah", "/resep", "/grosir", "/tentang", "/kontak", "/dasbor", "/produk/asam_kandis"];
+
+for (const w of [1366, 375]) test(`semua halaman rapi di lebar ${w}`, async ({ page }) => {
+  const errs: string[] = []; page.on("pageerror", (e) => errs.push(e.message)); await page.setViewportSize({ width: w, height: 768 });
+  for (const path of PAGES) { await open(page, path); await expect(page.locator(path === "/dasbor" ? ".panel" : "h1").first()).toBeVisible(); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0); }
+  expect(errs).toEqual([]);
+});
+test("pembuka bisa dilewati dan judul muncul", async ({ page }) => { await page.goto(U); await page.locator(".skip").click(); await expect(page.locator("h1")).toBeVisible(); });
+test("18 poster rempah digambar dan bentuknya bergerak", async ({ page }) => {
+  test.slow(); await page.setViewportSize({ width: 1280, height: 860 }); await open(page, "/rempah"); await expect(page.locator(".tile")).toHaveCount(18); expect(await page.locator(".pst img").count()).toBe(0);
+  for (let k = 0; k < 18; k += 1) { const t = page.locator(".tile").nth(k), shape = () => t.locator(".p-main .art").innerHTML(); await t.scrollIntoViewIfNeeded(); await expect.poll(async () => (await shape()).length).toBeGreaterThan(500); if (k % 3 === 0) await page.waitForTimeout(1800); const a = await shape(); expect(a).not.toMatch(/NaN|undefined/); await expect.poll(async () => (await shape()) !== a).toBe(true); }
+});
+test("memilih rempah mengisi pesan harga dan pesan foto asli", async ({ page }) => {
+  await open(page, "/rempah"); await page.locator(".tile").nth(3).click(); await page.locator(".pick-list input").fill("2.5");
+  expect(await text(page, ".pick-list .wa")).toMatch(/wa\.me\/6285128015159[\s\S]*Kayu manis, 2,5 kg/); expect(await text(page, ".see a")).toContain("foto asli barang ini: Kayu manis");
+});
+test("formulir grosir muat satu layar dan membawa pilihan", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 }); await open(page, "/grosir"); expect((await page.locator(".ask-form .wa").boundingBox())!.y).toBeLessThan(700);
+  await page.getByLabel("Asam Kandis").check(); await page.getByRole("button", { name: "Rempah kering" }).click(); await page.getByLabel("Kelabat").check(); expect(await text(page, ".ask-form .wa")).toContain("Asam Kandis, Kelabat");
+});
+test("tanya jawab halal dan nomor WhatsApp", async ({ page }) => { await open(page, "/kontak"); const t = await page.locator("#isi").evaluate((e) => e.textContent); expect(t).toContain("Ya, semua produk kami halal."); expect(t).not.toMatch(/MSG|glutamat/i); expect(t).toContain("+62 851-2801-5159"); });
+test("bahasa Inggris tersimpan", async ({ page }) => { await open(page, "/rempah"); await page.locator(".lang").click(); await expect(page.locator("h1")).toHaveText("Dry spices"); await page.goto(U + "/kontak"); await expect(page.locator("h1")).toHaveText("Just ask us"); });
+test("tanpa pengaturan, dasbor hanya berisi contoh", async ({ page }) => {
+  await open(page, "/dasbor"); await expect(page.locator(".sample")).toContainText("Semua angka di sini contoh"); await expect(page.locator(".dash")).not.toContainText(/Laba|Modal|Grosir|WhatsApp/);
+  for (const p of ["Harian", "Bulanan", "Tahunan"]) { await page.getByRole("button", { name: p }).click(); await expect(page.locator(".stat")).toHaveCount(4); await expect(page.locator("#ch-h")).toBeVisible(); }
+});
+test("gerak dikurangi tetap menampilkan poster", async ({ browser }) => { const c = await browser.newContext({ reducedMotion: "reduce" }), p = await c.newPage(); await open(p, "/rempah"); await expect.poll(() => p.locator(".tile").first().locator(".art path").count()).toBeGreaterThan(5); await c.close(); });
