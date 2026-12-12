@@ -7,7 +7,8 @@ import { byId, DISHES, products, recipes, SHOPEE, wa, waPhoto } from "@/lib/data
 import { useLang } from "@/lib/i18n";
 import Card from "@/components/Card";
 import Etiket from "@/components/Etiket";
-export default function ProductView({ id }: { id: string }) {
+export interface Live { price: number; stock: number; url: string }
+export default function ProductView({ id, live }: { id: string; live?: Live | null }) {
   const p = byId(id)!;
   const { tx } = useLang();
   const [pic, setPic] = useState(0);
@@ -34,9 +35,10 @@ export default function ProductView({ id }: { id: string }) {
           <div className="prod-say">
             <Link className="back-link" href="/produk">← {tx({ id: "Semua produk", en: "All products" })}</Link>
             <h1>{p.name}</h1><p className="lead">{tx(p.what)}</p><p>{tx(p.about)}</p>
+            {live && live.price > 0 && <p className="live"><b>Rp{live.price.toLocaleString("id-ID")}</b> {live.stock > 0 ? tx({ id: "di Shopee, stok tersedia", en: "on Shopee, in stock" }) : tx({ id: "di Shopee, stok sedang habis", en: "on Shopee, out of stock right now" })}</p>}
             <div className="cta">
               <a className="btn wa" href={wa(tx({ id: `Halo Bayhaqie Bumbu, saya mau tanya harga dan stok ${p.name}.`, en: `Hello Bayhaqie Bumbu, could you tell me the price and stock of ${p.name}?` }))} target="_blank" rel="noopener noreferrer">{tx({ id: "Tanya harga di WhatsApp", en: "Ask the price on WhatsApp" })}</a>
-              <a className="btn line" href={SHOPEE} target="_blank" rel="noopener noreferrer">{tx({ id: "Buka toko Shopee", en: "Open our Shopee store" })}</a>
+              <a className="btn line" href={live?.url ?? SHOPEE} target="_blank" rel="noopener noreferrer">{tx({ id: "Buka toko Shopee", en: "Open our Shopee store" })}</a>
             </div>
             <p className="ask-photo">{tx({ id: "Mau lihat barang terbarunya?", en: "Want to see the current stock?" })} <a href={waPhoto([p.name], tx)} target="_blank" rel="noopener noreferrer">{tx({ id: "Minta foto asli", en: "Ask for real photos" })}</a></p>
           </div>

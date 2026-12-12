@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { byId, products } from "@/lib/data";
+import { liveProduct } from "@/lib/server/ready";
 import View from "@/views/Product";
 type P = { params: Promise<{ id: string }> };
 export const dynamicParams = false;
+export const revalidate = 3600;
 export const generateStaticParams = () => products.map((p) => ({ id: p.id }));
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const p = byId((await params).id);
@@ -12,5 +14,5 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function Page({ params }: P) {
   const p = byId((await params).id);
   if (!p) notFound();
-  return <View key={p.id} id={p.id} />;
+  return <View key={p.id} id={p.id} live={await liveProduct(p.id)} />;
 }
