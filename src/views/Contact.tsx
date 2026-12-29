@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { SHOPEE, wa, WA_SHOW } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
 const FAQ = [
@@ -15,7 +16,8 @@ export default function Contact() {
       <div><h1>{tx({ id: "Tanya langsung saja", en: "Just ask us" })}</h1>
         <p className="lead">{tx({ id: "Semua pesanan diurus lewat WhatsApp.", en: "Every order is handled on WhatsApp." })}</p>
         <p className="big"><a href={wa(tx({ id: "Halo Bayhaqie Bumbu, saya mau tanya.", en: "Hello Bayhaqie Bumbu, I have a question." }))} target="_blank" rel="noopener noreferrer">{WA_SHOW}</a></p>
-        <p><a href={SHOPEE} target="_blank" rel="noopener noreferrer">Shopee: duta_5910</a></p><p>{tx({ id: "Jakarta Timur, Indonesia", en: "East Jakarta, Indonesia" })}</p></div>
+        <p><a href={SHOPEE} target="_blank" rel="noopener noreferrer">Shopee: duta_5910</a></p><p>{tx({ id: "Jakarta Timur, Indonesia", en: "East Jakarta, Indonesia" })}</p>
+        <p><Link href="/ongkir">{tx({ id: "Cek ongkir dulu", en: "Check shipping first" })}</Link></p></div>
       <div className="faq">{FAQ.map((f, i) => <details key={f.q.en} open={i === 0}><summary>{tx(f.q)}</summary><p>{tx(f.a)}</p></details>)}</div>
     </section>
   );

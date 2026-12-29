@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { jakartaDay, metricOk, ranges, repeatBuyers, stockLeft, sum, topProducts, type Order, type Product } from "@/lib/dash";
 import { sampleData } from "@/lib/sample";
 import { checkToken, makeToken } from "@/lib/server/session";
+import { estimate } from "@/lib/shipping";
 import { products } from "@/lib/data";
 
 const order = (sn: string, date: string, status: string, qty: number, more: Partial<Order> = {}): Order => ({ sn, date, status, buyer: "a", items: [{ id: 1, name: "Asam", qty, price: 10000 }], pay: "", carrier: "", shipBy: "", cancelBy: "", reason: "", income: null, ...more });
@@ -40,6 +41,10 @@ describe("sesi pemilik", () => {
   });
 });
 
-describe("produk", () => {
+describe("ongkir dan produk", () => {
+  it("memberi perkiraan sesuai berat", () => {
+    expect(estimate({ scope: "id", dest: "surabaya", kg: 1.2 }).quotes.find((q) => q.id === "reg")?.cost).toEqual([24000, 30000]);
+    expect(estimate({ scope: "world", dest: "MY", kg: 31 }).quotes).toHaveLength(0); expect(estimate({ scope: "id", dest: "surabaya", kg: 0 }).quotes).toHaveLength(0);
+  });
   it("id produk unik karena dipakai sebagai SKU Shopee", () => expect(new Set(products.map((p) => p.id)).size).toBe(products.length));
 });

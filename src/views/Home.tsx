@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { DISHES, products } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
+import Calculator from "@/components/Calculator";
 import Card from "@/components/Card";
 import Hero from "@/components/Hero";
 import Box from "@/components/Box";
@@ -37,6 +38,12 @@ export default function Home() {
           <div className="chips" role="group" aria-labelledby="dish-h">{DISHES.map((x) => <button key={x.id} aria-pressed={x.id === dish} onClick={() => setDish(x.id)}>{tx(x.name)}</button>)}</div>
           <p className="dish-note" aria-live="polite">{tx(d.note)}</p>
           <div className="dish-out">{match.map((p) => <Card key={p.id} p={p} />)}</div>
+        </div>
+      </section>
+      <section className="ship light" aria-labelledby="ship-h">
+        <div className="wrap">
+          <h2 id="ship-h">{tx({ id: "Berapa ongkirnya ke tempat Anda?", en: "How much is shipping to you?" })}</h2>
+          <Calculator />
         </div>
       </section>
     </>

@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 const U = "http://localhost:3101";
 const open = async (p: Page, path: string) => { await p.addInitScript(() => sessionStorage.setItem("bumbu-opened", "1")); await p.goto(U + path); await p.waitForSelector("#isi"); };
 const text = async (p: Page, sel: string) => decodeURIComponent((await p.locator(sel).first().getAttribute("href")) ?? "");
-const PAGES = ["/", "/produk", "/rempah", "/resep", "/grosir", "/tentang", "/kontak", "/dasbor", "/produk/asam_kandis"];
+const PAGES = ["/", "/produk", "/rempah", "/resep", "/ongkir", "/grosir", "/tentang", "/kontak", "/dasbor", "/produk/asam_kandis"];
 
 for (const w of [1366, 375]) test(`semua halaman rapi di lebar ${w}`, async ({ page }) => {
   const errs: string[] = []; page.on("pageerror", (e) => errs.push(e.message)); await page.setViewportSize({ width: w, height: 768 });
@@ -23,6 +23,13 @@ test("formulir grosir muat satu layar dan membawa pilihan", async ({ page }) => 
   await page.getByLabel("Asam Kandis").check(); await page.getByRole("button", { name: "Rempah kering" }).click(); await page.getByLabel("Kelabat").check(); expect(await text(page, ".ask-form .wa")).toContain("Asam Kandis, Kelabat");
 });
 test("tanya jawab halal dan nomor WhatsApp", async ({ page }) => { await open(page, "/kontak"); const t = await page.locator("#isi").evaluate((e) => e.textContent); expect(t).toContain("Ya, semua produk kami halal."); expect(t).not.toMatch(/MSG|glutamat/i); expect(t).toContain("+62 851-2801-5159"); });
+test("ongkir memakai perkiraan bila tarif langsung tidak aktif", async ({ page }) => {
+  await open(page, "/ongkir"); await expect(page.locator(".quote").first()).toContainText("Rp"); await page.getByRole("button", { name: "Luar negeri" }).click(); await page.locator(".two select").selectOption("AU"); await expect(page.locator(".rule")).toContainText("dibatasi ketat");
+});
+test("tarif kurir langsung menggantikan perkiraan", async ({ page }) => {
+  await page.route("**/api/ongkir/tujuan*", (r) => r.fulfill({ json: { on: true, places: [{ id: 77, label: "COBLONG, BANDUNG, JAWA BARAT, 40132" }] } })); await page.route("**/api/ongkir/harga*", (r) => r.fulfill({ json: { rates: [{ name: "JNE", service: "REG", cost: 55000, etd: "2-3" }] } }));
+  await open(page, "/ongkir"); await page.getByLabel("Kota dan kode pos").fill("coblong"); await page.locator(".spots button").click(); await expect(page.locator(".rates")).toContainText("Rp55.000"); expect(await text(page, ".slip .wa")).toMatch(/BANDUNG[\s\S]*JNE REG: Rp55\.000/);
+});
 test("bahasa Inggris tersimpan", async ({ page }) => { await open(page, "/rempah"); await page.locator(".lang").click(); await expect(page.locator("h1")).toHaveText("Dry spices"); await page.goto(U + "/kontak"); await expect(page.locator("h1")).toHaveText("Just ask us"); });
 test("tanpa pengaturan, dasbor hanya berisi contoh", async ({ page }) => {
   await open(page, "/dasbor"); await expect(page.locator(".sample")).toContainText("Semua angka di sini contoh"); await expect(page.locator(".dash")).not.toContainText(/Laba|Modal|Grosir|WhatsApp/);

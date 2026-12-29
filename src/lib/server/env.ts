@@ -27,3 +27,4 @@ export const ownerEnv = () => {
 
 export const siteUrl = () => get("SITE_URL").replace(/\/+$/, "") || "http://localhost:3000";
 export const cronSecret = () => get("CRON_SECRET");
+export const rajaOngkirEnv = () => { const key = get("RAJAONGKIR_API_KEY"); return key ? { key, origin: Number(get("RAJAONGKIR_ORIGIN_ID")) || 0 } : null; };

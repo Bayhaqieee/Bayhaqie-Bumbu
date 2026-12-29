@@ -89,7 +89,7 @@ export default function Hero() {
         <h1 key={lang}>{tx({ id: "Buka rasa masakan Minang", en: "Unlock Minang cooking" })}</h1>
         <div className="hero-foot">
           <p>{tx({ id: "Asam, bumbu rendang dan gulai, serta rempah kering. Dikirim dari Jakarta ke dapur, warung, dan restoran.", en: "Tamarind, rendang and gulai blends, and dry spices. Sent from Jakarta to kitchens, shops and restaurants." })}</p>
-          <div className="cta"><Link className="btn" href="/produk">{tx({ id: "Lihat produk", en: "See the products" })}</Link></div>
+          <div className="cta"><Link className="btn" href="/produk">{tx({ id: "Lihat produk", en: "See the products" })}</Link><Link className="btn line" href="/ongkir">{tx({ id: "Cek ongkir", en: "Check shipping" })}</Link></div>
         </div>
       </div>
       <button className="skip" onClick={() => skip.current()}>{tx({ id: "Lewati", en: "Skip" })}</button>

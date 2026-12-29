@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { byId, DISHES, products, recipes, SHOPEE, wa, waPhoto } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
+import Calculator from "@/components/Calculator";
 import Card from "@/components/Card";
 import Etiket from "@/components/Etiket";
 export interface Live { price: number; stock: number; url: string }
@@ -55,6 +56,7 @@ export default function ProductView({ id, live }: { id: string; live?: Live | nu
           <dl>{facts.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
         </div>
       </section>
+      <section className="ship light"><div className="wrap"><h2>{tx({ id: "Cek ongkirnya", en: "Check the shipping" })}</h2><Calculator start={id} /></div></section>
       {near.length > 0 && <section className="wrap page"><h2>{tx({ id: "Untuk masakan yang sama", en: "For the same dishes" })}</h2><div className="grid">{near.map((x) => <Card key={x.id} p={x} />)}</div></section>}
     </>
   );
