@@ -73,9 +73,15 @@ export function repeatBuyers(all: Order[], list: Order[], from: string) {
   return { count: n.length, back: n.filter(([b, k]) => k > 1 || before.has(b)).length };
 }
 export const OPEN_RETURN = ["REQUESTED", "ACCEPTED", "PROCESSING", "JUDGING", "SELLER_DISPUTE"];
-/** Nama ukuran dari Shopee berbahasa Inggris. Yang tidak dikenal ditampilkan apa adanya. */
-const METRIC: Record<string, string> = { "late shipment rate": "Terlambat kirim", "non-fulfilment rate": "Pesanan tidak terpenuhi", "non-fulfillment rate": "Pesanan tidak terpenuhi", "cancellation rate": "Pembatalan oleh toko", "return-refund rate": "Pengembalian barang atau dana", "return/refund rate": "Pengembalian barang atau dana", "response rate": "Chat yang dibalas", "chat response rate": "Chat yang dibalas", "response time": "Lama membalas chat", "preparation time": "Lama menyiapkan pesanan", "pre-order listing rate": "Produk pre-order", "days of pre-order listing violation": "Hari pelanggaran pre-order", "shop rating": "Nilai toko", "fast handover rate": "Serah kirim cepat", "on-time pickup failure rate": "Gagal dijemput tepat waktu" };
-export const metricName = (n: string) => METRIC[n.trim().toLowerCase()] ?? n;
+/** Shopee mengirim nama ukuran seperti late_shipment_rate. Yang tidak dikenal ditampilkan apa adanya. */
+const METRIC: Record<string, string> = {
+  "late shipment rate": "Terlambat kirim", "non fulfillment rate": "Pesanan tidak terpenuhi", "non fulfilment rate": "Pesanan tidak terpenuhi", "cancellation rate": "Pembatalan oleh toko", "return refund rate": "Pengembalian barang atau dana",
+  "response rate": "Chat yang dibalas", "chat response rate": "Chat yang dibalas", "response time": "Lama membalas chat", "preparation time": "Lama menyiapkan pesanan", "shop rating": "Nilai toko",
+  "same day handover rate": "Diserahkan ke kurir di hari yang sama", "fast handover rate": "Serah kirim cepat", "on time pickup failure rate": "Gagal dijemput tepat waktu",
+  "pre order listing rate": "Produk pre-order", "the amount of pre order listing": "Jumlah produk pre-order", "days of pre order listing violation": "Hari pelanggaran pre-order",
+  "severe listing violations": "Pelanggaran produk berat", "spam listings": "Produk dianggap spam", "counterfeit ip infringement": "Pelanggaran merek atau barang palsu", "prohibited listings": "Produk terlarang", "other listing violations": "Pelanggaran produk lain",
+};
+export const metricName = (n: string) => { const k = n.trim().toLowerCase().replace(/[_\-/ ]+/g, " "); return METRIC[k] ?? n.replace(/_/g, " "); };
 export const RATING = ["", "Buruk", "Perlu diperbaiki", "Baik", "Sangat baik"];
 const UNIT = ["", "", "%", " detik", " hari", " jam"];
 export const metric = (n: number, unit: number) => n.toLocaleString("id-ID", { maximumFractionDigits: 2 }) + (UNIT[unit] ?? "");

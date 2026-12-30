@@ -10,6 +10,10 @@ import type { Db } from "./db";
 export const sign = (key: string, ...parts: (string | number)[]) => createHmac("sha256", key).update(parts.join("")).digest("hex");
 const secs = () => Math.floor(Date.now() / 1000);
 export class ShopeeError extends Error { constructor(public code: string, message: string) { super(`Shopee: ${code} ${message}`.trim()); } }
+/* error_auth dipakai Shopee untuk banyak hal, termasuk "tidak punya izin untuk API ini", jadi pesannya ikut diperiksa. */
+const tokenBad = (e: unknown) => e instanceof ShopeeError && (/acc?e+ss_token/.test(e.code) || (e.code === "error_auth" && /access.?token/i.test(e.message)));
+/** Benar bila pemilik toko harus memberi izin lagi. */
+export const needsOwner = (e: unknown) => e instanceof ShopeeError && e.code !== "token_busy" && (/not_connected|token|access_expired|no_link/.test(e.code) || (e.code === "error_auth" && /token/i.test(e.message)));
 
 /** Halaman izin Shopee yang dibuka pemilik toko satu kali. */
 export function authUrl(env: ShopeeEnv, redirect: string, now = secs()) {
@@ -64,13 +68,14 @@ export function shopCall(env: ShopeeEnv, db: Db): Call {
   };
   return async <T>(name: string, params: Record<string, string | number> = {}, body?: object) => {
     token ||= await accessToken(env, db);
+    let renewed = false;
     for (let i = 0; ; i++) {
       // Shopee menulis salah satu kodenya "invalid_acceess_token", dengan huruf e ganda
       try { const j = await once<T>(name, params, body); return j.response ?? (j as unknown as T); } catch (e) {
         const code = e instanceof ShopeeError ? e.code : e instanceof Error && e.name === "TimeoutError" ? "timeout" : "";
         if (i >= 2 || (i && code === "timeout")) throw e;
-        if (/acc?e+ss_token|error_auth/.test(code)) token = await accessToken(env, db, true);
-        else if (/timeout|busy|limit|http_429|http_5|inner|server/.test(code)) await wait(800 * 2 ** i);
+        if (tokenBad(e)) { if (renewed) throw e; renewed = true; token = await accessToken(env, db, true); }
+        else if (/timeout|network|busy|limit|http_429|http_5|inner|server/.test(code)) await wait(800 * 2 ** i);
         else throw e;
       }
     }

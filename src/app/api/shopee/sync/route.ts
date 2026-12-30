@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { cronSecret } from "@/lib/server/env";
 import { shopeeReady } from "@/lib/server/ready";
 import { isOwner, same } from "@/lib/server/session";
-import { ShopeeError } from "@/lib/server/shopee";
+import { needsOwner, ShopeeError } from "@/lib/server/shopee";
 import { sync } from "@/lib/server/sync";
 
 export const maxDuration = 60;
@@ -11,8 +11,8 @@ async function run() {
   const s = shopeeReady(); if (!s) return NextResponse.json({ error: "Shopee atau basis data belum diatur." }, { status: 503 });
   try { const r = await sync(s.env, s.db, s.call); if (r.done) revalidatePath("/produk/[id]", "page"); return NextResponse.json(r); } catch (e) {
     console.error(e); const code = e instanceof ShopeeError ? e.code : "";
-    const lost = code !== "token_busy" && /not_connected|auth|token/.test(code);
-    return NextResponse.json({ lost, error: lost ? "Izin Shopee habis atau belum ada. Sambungkan lagi." : "Shopee belum bisa dihubungi. Coba lagi nanti." }, { status: 502 });
+    const lost = needsOwner(e), setup = /ip_undeclared|partner|error_sign|error_auth|permission/.test(code);
+    return NextResponse.json({ lost, error: lost ? "Izin Shopee habis atau belum ada. Sambungkan lagi." : setup ? `Shopee menolak pengaturan aplikasinya (${code}). Periksa kunci dan izin aplikasi di Shopee Open Platform.` : "Shopee belum bisa dihubungi. Coba lagi nanti." }, { status: 502 });
   }
 }
 /** Tombol di dasbor */

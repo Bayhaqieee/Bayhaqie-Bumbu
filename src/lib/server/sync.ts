@@ -2,7 +2,7 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import type { ShopeeEnv } from "./env";
 import type { Db } from "./db";
-import { ShopeeError, type Call } from "./shopee";
+import { needsOwner, ShopeeError, type Call } from "./shopee";
 import type { Health, Income } from "@/lib/dash";
 
 /*
@@ -26,7 +26,7 @@ export const orderRow = (env: Pick<ShopeeEnv, "shopId" | "partnerKey">, o: RawOr
 type RawIncome = Record<string, number | undefined>;
 /** Hanya angka yang dipakai dasbor. Sisanya dihitung sebagai "penyesuaian lain" di sana. */
 export const incomeOf = (r: RawIncome): Income => ({
-  received: r.escrow_amount ?? 0, commission: r.commission_fee ?? 0, service: r.service_fee ?? 0, transaction: (r.seller_transaction_fee ?? 0) + (r.seller_order_processing_fee ?? 0),
+  received: r.escrow_amount ?? 0, commission: r.commission_fee ?? 0, service: (r.service_fee ?? 0) + (r.campaign_fee ?? 0), transaction: (r.seller_transaction_fee ?? 0) + (r.seller_order_processing_fee ?? 0),
   affiliate: r.order_ams_commission_fee ?? 0, voucher: (r.voucher_from_seller ?? 0) + (r.seller_coin_cash_back ?? 0),
 });
 
@@ -42,20 +42,19 @@ async function orders(env: ShopeeEnv, db: Db, call: Call, field: "create_time" |
   }
 }
 
-const isAuth = (e: unknown) => e instanceof ShopeeError && /auth|token|not_connected/.test(e.code);
 /** Rincian pencairan hanya diminta untuk pesanan yang sudah selesai. Kalau ditolak, dicoba lagi besok supaya stok dan harga tetap diperbarui. */
 async function incomes(env: ShopeeEnv, db: Db, call: Call) {
   const old = new Date(Date.now() - DAY * 1000).toISOString();
   const rows = await db.some<{ order_sn: string }>("shopee_order", `select=order_sn&shop_id=eq.${env.shopId}&status=eq.COMPLETED&income=is.null&or=(income_checked_at.is.null,income_checked_at.lt.${old})&order=created_at.desc&limit=20`);
   if (!rows.length) return false;
   let ok = true;
-  const list = await call<{ escrow_detail?: { order_sn?: string; order_income?: RawIncome } }[]>("payment/get_escrow_detail_batch", {}, { order_sn_list: rows.map((r) => r.order_sn) }).catch((e) => { if (isAuth(e)) throw e; console.error(e); ok = false; return []; });
+  const list = await call<{ escrow_detail?: { order_sn?: string; order_income?: RawIncome } }[]>("payment/get_escrow_detail_batch", {}, { order_sn_list: rows.map((r) => r.order_sn) }).catch((e) => { if (needsOwner(e)) throw e; console.error(e); ok = false; return []; });
   const got = new Map((Array.isArray(list) ? list : []).map((x) => [x.escrow_detail?.order_sn, x.escrow_detail?.order_income]));
   await Promise.all(rows.map(({ order_sn }) => { const i = got.get(order_sn); return db.patch("shopee_order", `order_sn=eq.${encodeURIComponent(order_sn)}`, { income: i ? incomeOf(i) : null, income_checked_at: new Date().toISOString() }); }));
   return ok;
 }
 
-type Stock = { stock_info_v2?: { summary_info?: { total_available_stock?: number } }; price_info?: { current_price?: number }[] };
+type Stock = { model_status?: string; stock_info_v2?: { summary_info?: { total_available_stock?: number } }; price_info?: { current_price?: number }[] };
 const stockOf = (x: Stock) => x.stock_info_v2?.summary_info?.total_available_stock ?? 0;
 async function products(env: ShopeeEnv, db: Db, call: Call) {
   const ids: number[] = [], start = new Date().toISOString();
@@ -70,7 +69,7 @@ async function products(env: ShopeeEnv, db: Db, call: Call) {
       call<{ item_list?: { item_id: number; sale?: number; views?: number; likes?: number; rating_star?: number; comment_count?: number }[] }>("product/get_item_extra_info", { item_id_list: list }),
     ]);
     const models = new Map<number, Stock[]>();
-    for (const five of chunk((base.item_list ?? []).filter((i) => i.has_model), 5)) await Promise.all(five.map(async (i) => { models.set(i.item_id, (await call<{ model?: Stock[] }>("product/get_model_list", { item_id: i.item_id })).model ?? []); }));
+    for (const five of chunk((base.item_list ?? []).filter((i) => i.has_model), 5)) await Promise.all(five.map(async (i) => { models.set(i.item_id, (await call<{ model?: Stock[] }>("product/get_model_list", { item_id: i.item_id })).model?.filter((m) => m.model_status !== "MODEL_UNAVAILABLE") ?? []); }));
     const more = new Map((extra.item_list ?? []).map((x) => [x.item_id, x])), rows = [];
     for (const i of base.item_list ?? []) {
       let price = i.price_info?.[0]?.current_price ?? 0, stock = stockOf(i);
@@ -89,10 +88,12 @@ async function products(env: ShopeeEnv, db: Db, call: Call) {
 }
 
 async function returns(env: ShopeeEnv, db: Db, call: Call, from: number, to: number) {
+  // dokumentasi Shopee tidak jelas apakah halaman pertama 0 atau 1, jadi keduanya dicoba; data ganda tertimpa sendiri
   for (let page = 0; page < 50; page++) {
-    const r = await call<{ more?: boolean; return?: { return_sn: string; order_sn?: string; create_time: number; refund_amount?: number; status?: string; reason?: string }[] }>("returns/get_return_list", { page_no: page, page_size: 50, create_time_from: from, create_time_to: to });
+    const r = await call<{ more?: boolean; return?: { return_sn: string; order_sn?: string; create_time: number; refund_amount?: number; status?: string; reason?: string }[] }>("returns/get_return_list", { page_no: page, page_size: 50, create_time_from: from, create_time_to: to }).catch((e) => { if (page || !(e instanceof ShopeeError) || !/param/.test(e.code)) throw e; return null; });
+    if (!r) continue;
     await db.upsert("shopee_return", (r.return ?? []).map((x) => ({ return_sn: x.return_sn, shop_id: env.shopId, order_sn: x.order_sn ?? null, created_at: iso(x.create_time), amount: x.refund_amount ?? 0, status: x.status ?? "", reason: x.reason ?? null })), "return_sn");
-    if (!r.more) return;
+    if (!r.more && (page || r.return?.length)) return;
   }
 }
 
@@ -108,7 +109,6 @@ export async function sync(env: ShopeeEnv, db: Db, call: Call, limitMs = 40_000,
   const end = Date.now() + limitMs, where = `shop_id=eq.${env.shopId}`, left = () => Date.now() < end;
   let s = (await db.some<State>("shopee_state", `select=started_at,backfill_to,update_to&${where}`))[0];
   if (!s) { s = { started_at: now, update_to: now, backfill_to: Date.parse(`${env.syncFrom}T00:00:00+07:00`) / 1000 }; await db.upsert("shopee_state", [{ shop_id: env.shopId, ...s }], "shop_id"); }
-  const upFrom = s.update_to; // dipakai untuk mengejar pengembalian kalau sinkronisasi sempat lama berhenti
   const save = (x: object) => db.patch("shopee_state", where, x);
   while (s.backfill_to < s.started_at && left()) {
     const to = Math.min(s.backfill_to + WINDOW, s.started_at);
@@ -118,14 +118,16 @@ export async function sync(env: ShopeeEnv, db: Db, call: Call, limitMs = 40_000,
   if (s.backfill_to < s.started_at) return { done: false, upTo: iso(s.backfill_to)! };
   while (s.update_to < now && left()) {
     const from = s.update_to - OVERLAP, to = Math.min(from + WINDOW, now);
-    await orders(env, db, call, "update_time", from, to); s.update_to = to; await save({ update_to: to });
+    await orders(env, db, call, "update_time", from, to);
+    if (now - from > 60 * DAY) await returns(env, db, call, from, to); // sempat lama berhenti; 60 hari terakhir dibaca di langkah akhir
+    s.update_to = to; await save({ update_to: to });
   }
   if (s.update_to < now) return { done: false, upTo: iso(s.update_to)! };
   while (left()) if (!(await incomes(env, db, call))) {
     // sisakan waktu untuk langkah terakhir; panggilan berikutnya langsung sampai ke sini
     if (end - Date.now() < Math.min(15_000, limitMs / 2)) break;
     // status pengembalian bisa berubah lama setelah dibuat, jadi 60 hari terakhir dibaca ulang
-    for (let from = Math.min(upFrom, now) - 60 * DAY; from < now; from += WINDOW) await returns(env, db, call, from, Math.min(from + WINDOW, now));
+    for (let from = now - 60 * DAY; from < now; from += WINDOW) await returns(env, db, call, from, Math.min(from + WINDOW, now));
     await products(env, db, call);
     // nama toko dan kesehatan toko tidak boleh menggagalkan data penjualan
     const [shop, health] = await Promise.all([call<{ shop_name?: string }>("shop/get_shop_info").catch(() => null), call<RawHealth>("account_health/get_shop_performance").catch(() => null)]);

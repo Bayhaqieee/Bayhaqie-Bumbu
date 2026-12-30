@@ -13,7 +13,7 @@ const Stat = ({ label, text, a, b, none }: { label: string; text: string; a: num
 const Panel = ({ id, title, children, className = "" }: { id: string; title: string; children: ReactNode; className?: string }) => <section className={`panel ${className}`} aria-labelledby={id}><h2 id={id}>{title}</h2>{children}</section>;
 const Share = ({ rows, all }: { rows: [string, number][]; all: number }) => <ul className="state">{rows.map(([k, n]) => <li key={k}><span>{k}</span><b>{num(n)}</b><i style={{ "--w": `${all ? (n / all) * 100 : 0}%` } as React.CSSProperties} /></li>)}</ul>;
 
-export default function Dashboard({ mode, data, today, news, missing = [], late = 0 }: { mode: Mode; data: DashData | null; today: string; news?: string; missing?: string[]; late?: number }) {
+export default function Dashboard({ mode, data, today, news, missing = [], late = 0, trial = false }: { mode: Mode; data: DashData | null; today: string; news?: string; missing?: string[]; late?: number; trial?: boolean }) {
   const router = useRouter();
   const [say, setSay] = useState(news ? NEWS[news] ?? "" : ""), [busy, setBusy] = useState(false), [lost, setLost] = useState(false);
   useEffect(() => { if (!say || busy) return; const t = setTimeout(() => setSay(""), 9000); return () => clearTimeout(t); }, [say, busy]);
@@ -37,8 +37,9 @@ export default function Dashboard({ mode, data, today, news, missing = [], late 
         <div className="acts">{mode === "siap" && <button className="btn" disabled={busy} onClick={pull}>{busy ? "Mengambil…" : "Perbarui data"}</button>}{(mode === "siap" || mode === "sambung" || mode === "rusak") && <button className="btn line" onClick={out}>Keluar</button>}{(mode === "contoh" || mode === "masuk") && <Link href="/" className="btn line">Ke situs toko</Link>}</div>
       </header>
       <main id="isi">
-        {mode === "masuk" ? <Login /> : mode === "rusak" ? <div className="login"><h1>Data belum bisa dibuka</h1><p className="lead">Basis datanya tidak menjawab. Muat ulang halaman ini sebentar lagi.</p></div> : data && <div className="wrap">
+        {mode === "masuk" ? <Login /> : mode === "rusak" ? <div className="login"><h1>Data belum bisa dibuka</h1><p className="lead">Basis datanya tidak menjawab. Muat ulang halaman ini sebentar lagi.</p></div> : data && <div className="wrap"><h1 className="unseen">Dasbor usaha</h1>
           {mode === "contoh" && <p className="sample"><b>Semua angka di sini contoh.</b> Angka asli muncul setelah login dan Shopee diatur di server.</p>}
+          {trial && <div className="sample late"><b>Mode uji Shopee.</b> Yang tersambung adalah toko uji, bukan toko asli.</div>}
           {mode === "sambung" && missing.length > 0 && <div className="sample"><b>Pengaturan server belum lengkap, jadi semua angka di sini contoh.</b> Isi dulu: {missing.map((x, i) => <span key={x}>{i > 0 && ", "}<code>{x}</code></span>)}. Setelah itu tombol untuk menyambungkan Shopee muncul di sini.</div>}
           {mode === "sambung" && !missing.length && <div className="sample"><b>Shopee belum tersambung, jadi semua angka di sini contoh.</b> Masuk dengan akun penjual lalu beri izin baca data.<br /><a className="btn" href="/api/shopee/connect">Sambungkan Shopee</a></div>}
           {mode === "siap" && lost && <div className="sample"><b>Izin Shopee sudah habis.</b> Angka di bawah adalah data terakhir yang tersimpan.<br /><a className="btn" href="/api/shopee/connect">Sambungkan Shopee</a></div>}
