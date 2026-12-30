@@ -7,7 +7,7 @@ const DAY = 86400, SKU = "asam_kandis";
 /** @returns {any} */
 export function fakeWorld(now = Math.floor(Date.now() / 1000)) {
   const tables = { shopee_token: [], shopee_state: [], shopee_order: [], shopee_product: [], shopee_return: [] }, keyOf = { shopee_token: "shop_id", shopee_state: "shop_id", shopee_order: "order_sn", shopee_product: "item_id", shopee_return: "return_sn" };
-  const log = [], world = { tables, log, access: "A1", refresh: "R1", n: 1, fail: "" };
+  const log = [], world = { tables, log, access: "A1", refresh: "R1", n: 1, fail: "", returns: [] };
   const item = (qty) => [{ item_id: 11, item_name: "Asam Kandis 250 g", model_quantity_purchased: qty, model_discounted_price: 20000, model_original_price: 25000 }];
   world.orders = Array.from({ length: 120 }, (_, i) => ({ order_sn: `SN${i}`, create_time: now - i * 3 * DAY - 3600, update_time: now - i * 3 * DAY - 1800, order_status: i === 0 ? "READY_TO_SHIP" : i === 1 ? "CANCELLED" : i === 2 ? "SHIPPED" : "COMPLETED", buyer_user_id: 900 + (i % 40), buyer_username: "nama_rahasia", item_list: item(1 + (i % 3)), payment_method: "ShopeePay", shipping_carrier: "SPX Standard", ship_by_date: now + DAY, cancel_reason: i === 1 ? "Ingin mengubah pesanan" : "" }));
 
@@ -18,7 +18,7 @@ export function fakeWorld(now = Math.floor(Date.now() / 1000)) {
     const issue = () => { world.n++; world.access = `A${world.n}`; world.refresh = `R${world.n}`; return { access_token: world.access, refresh_token: world.refresh, expire_in: 14400, error: "", message: "" }; };
     if (path.endsWith("/auth/token/get")) return body.code === "kode-sah" ? issue() : { error: "error_auth", message: "Invalid code" };
     if (path.endsWith("/auth/access_token/get")) return body.refresh_token === world.refresh ? issue() : { error: "error_auth", message: "Invalid refresh_token" };
-    if (q.get("access_token") !== world.access) return { error: "invalid_access_token", message: "Invalid access_token" };
+    if (q.get("access_token") !== world.access) return { error: "invalid_acceess_token", message: "Invalid access_token" };
     if (world.fail && path.includes(world.fail)) return { error: "error_param", message: "gagal tiruan" };
     const ok = (response) => ({ error: "", message: "", response });
     if (path.endsWith("get_order_list")) {
@@ -31,8 +31,8 @@ export function fakeWorld(now = Math.floor(Date.now() / 1000)) {
     if (path.endsWith("get_item_list")) return ok({ item: [{ item_id: 11 }, { item_id: 12 }], has_next_page: false });
     if (path.endsWith("get_item_base_info")) return ok({ item_list: [{ item_id: 11, item_name: "Asam Kandis 250 g", item_sku: SKU, has_model: false, price_info: [{ current_price: 20000 }], stock_info_v2: { summary_info: { total_available_stock: 3 } } }, { item_id: 12, item_name: "Bumbu varian", has_model: true }] });
     if (path.endsWith("get_item_extra_info")) return ok({ item_list: [{ item_id: 11, sale: 240, views: 5000, likes: 30, rating_star: 4.9, comment_count: 80 }] });
-    if (path.endsWith("get_model_list")) return ok({ model: [{ price_info: [{ current_price: 15000 }], stock_info_v2: { summary_info: { total_available_stock: 4 } } }, { price_info: [{ current_price: 12000 }], stock_info_v2: { summary_info: { total_available_stock: 6 } } }] });
-    if (path.endsWith("get_return_list")) { const t = now - 2 * DAY; return ok({ more: false, return: t >= +q.get("create_time_from") && t <= +q.get("create_time_to") && +q.get("page_no") === 0 ? [{ return_sn: "RT1", order_sn: "SN3", create_time: t, refund_amount: 20000, status: "REQUESTED", reason: "DAMAGED" }] : [] }); }
+    if (path.endsWith("get_model_list")) return ok({ model: [{ price_info: [{ current_price: 9000 }], stock_info_v2: { summary_info: { total_available_stock: 0 } } }, { price_info: [{ current_price: 15000 }], stock_info_v2: { summary_info: { total_available_stock: 4 } } }, { price_info: [{ current_price: 12000 }], stock_info_v2: { summary_info: { total_available_stock: 6 } } }] });
+    if (path.endsWith("get_return_list")) { const t = now - 2 * DAY; return ok({ more: false, return: [{ return_sn: "RT1", order_sn: "SN3", create_time: t, refund_amount: 20000, status: "REQUESTED", reason: "DAMAGED" }, ...world.returns].filter((x) => x.create_time >= +q.get("create_time_from") && x.create_time <= +q.get("create_time_to") && +q.get("page_no") === 0) }); }
     if (path.endsWith("get_shop_info")) return { shop_name: "Duta Tiruan", error: "", message: "" };
     if (path.endsWith("get_shop_performance")) return ok({ overall_performance: { rating: 3 }, metric_list: [{ metric_id: 1, metric_name: "Late Shipment Rate", current_period: 1.5, unit: 2, target: { value: 10, comparator: "<" } }, { metric_id: -1, metric_name: "Grup", current_period: 0 }] });
     return { error: "error_not_found", message: path };

@@ -5,7 +5,7 @@ import { dbEnv } from "./env";
 const PAGE = 1000;
 async function call(path: string, init: RequestInit = {}) {
   const env = dbEnv(); if (!env) throw new Error("Basis data belum diatur");
-  const r = await fetch(`${env.url}/rest/v1/${path}`, { ...(init.next ? {} : { cache: "no-store" as const }), ...init, headers: { apikey: env.key, Authorization: `Bearer ${env.key}`, "Content-Type": "application/json", ...init.headers } });
+  const r = await fetch(`${env.url}/rest/v1/${path}`, { ...(init.next ? {} : { cache: "no-store" as const }), ...init, signal: AbortSignal.timeout(15_000), headers: { apikey: env.key, Authorization: `Bearer ${env.key}`, "Content-Type": "application/json", ...init.headers } });
   if (!r.ok) throw new Error(`Basis data menolak ${path.split("?")[0]} (${r.status})`);
   return r;
 }

@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/server/db";
 import { accessToken, authUrl, connectShop, shopCall } from "@/lib/server/shopee";
 import { sync } from "@/lib/server/sync";
-import { shopeeEnv } from "@/lib/server/env";
+import { missingEnv, shopeeEnv, shopIdOf } from "@/lib/server/env";
+import { allow } from "@/lib/server/limit";
 import { fakeWorld, KEYS } from "../fake.mjs";
 
 const NOW = Math.floor(Date.now() / 1000);
@@ -56,5 +57,18 @@ describe("sinkronisasi", () => {
     await sync(env(), db, shopCall(env(), db), 40_000, NOW + 120);
     expect(world.tables.shopee_order.find((x: { order_sn: string }) => x.order_sn === "SN2")).toMatchObject({ status: "COMPLETED", income: { commission: 1000 } });
   });
+  it("tetap memperbarui stok walau rincian pencairan ditolak", async () => {
+    world.fail = "get_escrow_detail_batch"; expect((await run()).done).toBe(true); expect(world.tables.shopee_product).toHaveLength(2);
+  });
+  it("memperbarui pengembalian lama yang baru selesai", async () => {
+    const old = { return_sn: "RT0", order_sn: "SN9", create_time: NOW - 40 * 86400, refund_amount: 5000, status: "JUDGING", reason: "" }; world.returns = [old];
+    await run(); old.status = "REFUND_PAID"; await sync(env(), db, shopCall(env(), db), 40_000, NOW + 60);
+    expect(world.tables.shopee_return.find((x: { return_sn: string }) => x.return_sn === "RT0")).toMatchObject({ status: "REFUND_PAID" });
+  });
+  it("menerima nomor toko dari potongan tautan produk", () => {
+    expect(shopIdOf("123456789")).toBe(123456789); expect(shopIdOf("-i.123456789.98765432101")).toBe(123456789); expect(shopIdOf("duta_5910")).toBe(0);
+    process.env.SHOPEE_PARTNER_KEY = ""; expect(missingEnv()).toEqual(["SHOPEE_PARTNER_KEY"]);
+  });
+  it("membatasi percobaan berulang", () => { const n = Array.from({ length: 7 }, () => allow("uji", 5, 1000, 0)); expect(n.filter(Boolean)).toHaveLength(5); expect(allow("uji", 5, 1000, 2000)).toBe(true); });
   it("tetap selesai walau kesehatan toko tidak tersedia", async () => { world.fail = "get_shop_performance"; expect((await run()).done).toBe(true); });
 });

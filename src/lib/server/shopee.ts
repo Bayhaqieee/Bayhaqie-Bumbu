@@ -25,7 +25,7 @@ async function read<T>(r: Response): Promise<T> {
 }
 async function tokenCall(env: ShopeeEnv, path: string, body: object): Promise<Token> {
   const t = secs();
-  return read<Token>(await fetch(`${env.host}${path}?partner_id=${env.partnerId}&timestamp=${t}&sign=${sign(env.partnerKey, env.partnerId, path, t)}`, { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, partner_id: env.partnerId, shop_id: env.shopId }) }));
+  return read<Token>(await fetch(`${env.host}${path}?partner_id=${env.partnerId}&timestamp=${t}&sign=${sign(env.partnerKey, env.partnerId, path, t)}`, { method: "POST", cache: "no-store", signal: AbortSignal.timeout(20_000), headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, partner_id: env.partnerId, shop_id: env.shopId }) }));
 }
 const row = (env: ShopeeEnv, t: Token) => ({ shop_id: env.shopId, access_token: t.access_token, refresh_token: t.refresh_token, expires_at: new Date(Date.now() + t.expire_in * 1000).toISOString(), locked_until: new Date(0).toISOString() });
 export async function connectShop(env: ShopeeEnv, db: Db, code: string) {
@@ -60,16 +60,17 @@ export function shopCall(env: ShopeeEnv, db: Db): Call {
     const path = `/api/v2/${name}`, t = secs();
     const q = new URLSearchParams({ partner_id: String(env.partnerId), timestamp: String(t), access_token: token, shop_id: String(env.shopId), sign: sign(env.partnerKey, env.partnerId, path, t, token, env.shopId) });
     for (const [k, v] of Object.entries(params)) q.set(k, String(v));
-    return read<{ response: T }>(await fetch(`${env.host}${path}?${q}`, { cache: "no-store", method: body ? "POST" : "GET", ...(body && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }) }));
+    return read<{ response: T }>(await fetch(`${env.host}${path}?${q}`, { cache: "no-store", signal: AbortSignal.timeout(15_000), method: body ? "POST" : "GET", ...(body && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }) }));
   };
   return async <T>(name: string, params: Record<string, string | number> = {}, body?: object) => {
     token ||= await accessToken(env, db);
     for (let i = 0; ; i++) {
+      // Shopee menulis salah satu kodenya "invalid_acceess_token", dengan huruf e ganda
       try { const j = await once<T>(name, params, body); return j.response ?? (j as unknown as T); } catch (e) {
-        const code = e instanceof ShopeeError ? e.code : "";
-        if (i >= 2) throw e;
-        if (/access_token|error_auth/.test(code)) token = await accessToken(env, db, true);
-        else if (/busy|limit|http_429|http_5|inner|server/.test(code)) await wait(800 * 2 ** i);
+        const code = e instanceof ShopeeError ? e.code : e instanceof Error && e.name === "TimeoutError" ? "timeout" : "";
+        if (i >= 2 || (i && code === "timeout")) throw e;
+        if (/acc?e+ss_token|error_auth/.test(code)) token = await accessToken(env, db, true);
+        else if (/timeout|busy|limit|http_429|http_5|inner|server/.test(code)) await wait(800 * 2 ** i);
         else throw e;
       }
     }

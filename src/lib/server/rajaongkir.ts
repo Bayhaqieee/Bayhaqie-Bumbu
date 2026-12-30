@@ -5,10 +5,16 @@ import { rajaOngkirEnv } from "./env";
 const BASE = "https://rajaongkir.komerce.id/api/v1", DAY = 86400;
 export interface Place { id: number; label: string }
 export interface Rate { name: string; service: string; cost: number; etd: string }
+/* Next hanya menyimpan jawaban 200. "Tidak ditemukan" dan kuota habis diingat di sini supaya tidak ditanyakan terus. */
+const none = new Map<string, number>(); let restUntil = 0;
 async function call<T>(path: string, init: RequestInit = {}): Promise<T[]> {
   const env = rajaOngkirEnv(); if (!env) return [];
+  const now = Date.now(), key = path + (init.body ?? "");
+  if (restUntil > now) throw new Error("RajaOngkir: kuota habis");
+  if ((none.get(key) ?? 0) > now) return [];
   const r = await fetch(`${BASE}/${path}`, { ...init, headers: { key: env.key, ...init.headers }, signal: AbortSignal.timeout(8000), cache: "force-cache", next: { revalidate: DAY } });
-  if (r.status === 404) return []; // tidak ditemukan
+  if (r.status === 404) { if (none.size > 2000) none.clear(); none.set(key, now + DAY * 1000); return []; }
+  if (r.status === 429) restUntil = now + 1800_000;
   if (!r.ok) throw new Error(`RajaOngkir ${r.status}`);
   const j = (await r.json()) as { data?: T[] | null }; return Array.isArray(j.data) ? j.data : [];
 }
