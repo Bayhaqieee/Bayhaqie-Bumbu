@@ -111,10 +111,11 @@ export default function Calculator({ start, picks, full = false }: { start?: str
         )}
       </form>
       <div className="slip" aria-live="polite">
+        {full && <h2 className="unseen">{tx({ id: "Ongkir", en: "Shipping cost" })}</h2>}
         <p className="slip-to"><span>Jakarta</span><i aria-hidden="true" /><span>{place}</span></p>
         <p className="slip-kg"><b>{kgText(res.kg)} kg</b> {res.volumetric > kg ? tx({ id: "dihitung dari ukuran kardus", en: "billed by box size" }) : tx({ id: "dibulatkan ke atas", en: "rounded up" })}</p>
         {rates.length > 0 && <div className="quote rates"><h3>{tx({ id: "Tarif kurir hari ini", en: "Courier rates today" })}</h3><ul>{rates.map((x) => <li key={x.name + x.service}><span>{x.name} {x.service}{x.etd && <small>{x.etd} {tx({ id: "hari", en: "days" })}</small>}</span><b>{money(x.cost)}</b></li>)}</ul></div>}
-        {!rates.length && exact && <p className="ask">{checking ? tx({ id: "Mengecek tarif kurir…", en: "Checking courier rates…" }) : kg > 0 ? tx({ id: "Tarif otomatis untuk alamat ini belum tersedia. Kirim rinciannya, nanti kami cek ongkirnya.", en: "No automatic rate for this address yet. Send us the details and we’ll check the cost." }) : tx({ id: "Isi jumlahnya dulu.", en: "Enter a quantity first." })}</p>}
+        {!rates.length && exact && <p className="ask">{checking ? tx({ id: "Mengecek tarif kurir…", en: "Checking courier rates…" }) : kg > 0 ? tx({ id: "Tarif kurir belum bisa dicek otomatis saat ini. Kirim rinciannya, nanti kami cek ongkirnya.", en: "Courier rates can’t be checked automatically right now. Send us the details and we’ll check the cost." }) : tx({ id: "Isi jumlahnya dulu.", en: "Enter a quantity first." })}</p>}
         {guess && res.quotes.map((x) => (
           <div className="quote" key={x.id}>
             <h3>{tx(x.name)}</h3>
