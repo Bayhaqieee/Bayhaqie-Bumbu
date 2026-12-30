@@ -23,6 +23,7 @@ export default function Shell({ children }: { children: ReactNode }) {
   const path = usePathname(), offer = useOffer();
   // menu dicatat per halaman, jadi tombol Kembali di peramban ikut menutupnya
   const [at, setAt] = useState<string | null>(null), open = at === path, close = () => setAt(null);
+  if (at !== null && at !== path) setAt(null); // pindah halaman lewat jalan apa pun; tanpa ini menu terbuka sendiri saat kembali ke halaman itu
   useEffect(() => {
     if (!open) return;
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setAt(null); }, wide = matchMedia("(min-width:1121px)"), grow = () => setAt(null);
@@ -35,7 +36,7 @@ export default function Shell({ children }: { children: ReactNode }) {
     <>
       <a className="jump" href="#isi">{tx({ id: "Langsung ke isi", en: "Skip to content" })}</a>
       <header className="bar">
-        <Link href="/" className="logo" onClick={close}>
+        <Link href="/" className="logo" aria-label="Bayhaqie Bumbu" onClick={close}>
           <svg viewBox="6 2 84 96" aria-hidden="true"><path d={MARK_B} fill="currentColor" /><path d={MARK_LEAF} className="leaf" /></svg>
           <span>Bayhaqie Bumbu</span>
         </Link>

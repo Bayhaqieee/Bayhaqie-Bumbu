@@ -32,10 +32,10 @@ export default function Hero() {
     const place = () => {
       const W = el.clientWidth, H = el.clientHeight, wide = W > 900, mix = (a: number, b: number) => a + (b - a) * cam.t;
       s.setAttribute("viewBox", `0 0 ${W} ${H}`);
-      const k0 = Math.min(W / 620, H / 640) * 0.98, k1 = wide ? Math.min(W / 1040, H / 690) : Math.min(W / 560, H / 1120);
-      const k = mix(k0, k1) * cam.k, x = mix(W * 0.5 + 30 * k0, wide ? W * 0.73 : W * 0.53) + cam.x * k, y = mix(H * 0.5 + 24 * k0, wide ? H * 0.575 : H * 0.355) + cam.y * k;
+      const k0 = Math.min(W / 620, H / 640) * 0.98, k1 = wide ? Math.min(W / 1040, H / 690) : Math.min(W / 560, H / (H < 660 ? 1290 : 1120));
+      const k = mix(k0, k1) * cam.k, x = mix(W * 0.5 + 30 * k0, wide ? W * 0.73 : W * 0.53) + cam.x * k, y = mix(H * 0.5 + 24 * k0, wide ? H * 0.575 : H * (H < 660 ? 0.315 : 0.355)) + cam.y * k;
       mv.setAttribute("transform", `translate(${x} ${y}) scale(${k}) rotate(${cam.r})`); mv.setAttribute("opacity", String(cam.o));
-      bits.forEach((b, i) => { const [, a, r, z] = AROUND[i], q = cam.b, rr = r * 100 * k1 * q * (wide ? 1 : 0.92); b.setAttribute("transform", `translate(${x + Math.cos((a * Math.PI) / 180) * rr} ${y + Math.sin((a * Math.PI) / 180) * rr * (wide ? 0.92 : 0.8)}) scale(${z * k1 * q}) rotate(${(1 - q) * -160})`); b.setAttribute("opacity", String(!wide && i === 3 ? 0 : Math.min(1, q * 2))); });
+      bits.forEach((b, i) => { const [, a0, r, z] = AROUND[i], a = !wide && i === 4 ? 172 : a0, q = cam.b, rr = r * 100 * k1 * q * (wide ? 1 : 0.92); b.setAttribute("transform", `translate(${x + Math.cos((a * Math.PI) / 180) * rr} ${y + Math.sin((a * Math.PI) / 180) * rr * (wide ? 0.92 : 0.8)}) scale(${z * k1 * q}) rotate(${(1 - q) * -160})`); b.setAttribute("opacity", String(!wide && i === 3 ? 0 : Math.min(1, q * 2))); });
     };
     paint(); place();
     const done = () => { try { sessionStorage.setItem("bumbu-opened", "1"); } catch { /* abaikan */ } html.dataset.opened = "1"; };
@@ -94,7 +94,7 @@ export default function Hero() {
       <div className="hero-say">
         <h1 key={lang}>{tx({ id: "Buka rasa masakan Minang", en: "Unlock Minang cooking" })}</h1>
         <div className="hero-foot">
-          <p>{tx({ id: "Asam, bumbu rendang dan gulai, serta rempah kering. Dikirim dari Jakarta ke dapur, warung, dan restoran.", en: "Tamarind, rendang and gulai blends, and dry spices. Sent from Jakarta to kitchens, shops and restaurants." })}</p>
+          <p>{tx({ id: "Asam, bumbu rendang dan gulai, serta rempah kering. Dikirim dari Jakarta ke dapur, warung, dan restoran.", en: "Tamarind, asam kandis, rendang and gulai blends, and dry spices. Sent from Jakarta to kitchens, shops and restaurants." })}</p>
           <div className="cta"><Link className="btn" href="/produk">{tx({ id: "Lihat produk", en: "See the products" })}</Link><Link className="btn line" href="/ongkir">{tx({ id: "Cek ongkir", en: "Check shipping" })}</Link></div>
         </div>
       </div>

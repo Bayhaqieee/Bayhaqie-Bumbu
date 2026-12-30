@@ -27,6 +27,8 @@ export function LangProvider({ children }: { children: ReactNode }) {
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const toggle = useCallback(() => {
     now = read() === "id" ? "en" : "id";
+    // pilihan pengunjung mengalahkan ?lang= di tautan, juga setelah halaman dimuat ulang
+    const u = new URL(location.href); if (u.searchParams.has("lang")) { u.searchParams.delete("lang"); history.replaceState(history.state, "", u); }
     try { localStorage.setItem(KEY, now); } catch { /* penyimpanan diblokir */ }
     listeners.forEach((l) => l());
   }, []);
