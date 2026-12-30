@@ -1,7 +1,7 @@
 import type { Bi } from "./i18n";
 
 /*
- * Rempah kering. Daftar ini masih usulan: pemilik perlu memastikan jenis, asal, ukuran, dan harganya.
+ * Rempah kering. Pemilik sudah memastikan ke-18 jenisnya dijual. Ukuran dan harga ditanyakan lewat WhatsApp.
  * Gambarnya ilustrasi vektor dari spice.ts, bukan foto barang.
  */
 export type Part = "biji" | "buah" | "batang" | "rimpang" | "daun";
@@ -15,7 +15,7 @@ export interface Dry { id: string; name: Bi; part: Part; use: Bi; style: Style; 
 const d = (id: string, nid: string, nen: string, part: Part, uid: string, uen: string, style: Style, bg: string, c: string): Dry => ({ id, name: { id: nid, en: nen }, part, use: { id: uid, en: uen }, style, bg, c });
 
 export const DRY: Dry[] = [
-  d("ketumbar", "Ketumbar", "Coriander seed", "biji", "Dasar gulai, rendang, dan tempe goreng", "The base of gulai and rendang", "rows", "#c9b8ff", "#4a22c9"),
+  d("ketumbar", "Ketumbar", "Coriander seed", "biji", "Dasar gulai, rendang, dan tempe goreng", "The base of gulai, rendang and fried tempeh", "rows", "#c9b8ff", "#4a22c9"),
   d("cabai-kering", "Cabai kering", "Dried chilli", "buah", "Warna dan pedas untuk rendang dan balado", "Colour and heat for rendang and balado", "band", "#ffe9c4", "#0f7d74"),
   d("kapulaga", "Kapulaga", "Cardamom", "buah", "Harum untuk gulai, kari, dan minuman hangat", "Fragrance for gulai, curry and warm drinks", "burst", "#ff8a5c", "#ffe9a8"),
   d("kayu-manis", "Kayu manis", "Cinnamon", "batang", "Gulai, semur, kue, dan wedang", "Gulai, semur, baking and hot drinks", "giant", "#8fe3b0", "#0d5a3c"),

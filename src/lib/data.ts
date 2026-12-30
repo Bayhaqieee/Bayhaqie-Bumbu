@@ -41,11 +41,10 @@ export interface Product {
   label: Label;
   images: string[];
   /** Diisi dari Shopee Open API setelah prototipe disetujui. */
-  shopee?: { itemId: number; price?: number; stock?: number; weightKg?: number };
 }
 const img = (...n: string[]) => n.map((x) => `/assets/${x}.webp`);
 const MIX: Bi = {
-  id: "Ketumbar, jintan, adas manis, cengkih, pala, lada, kapulaga, cabai jawa, pekak, kayu manis, kayu masohi, dan lainnya (lihat kemasan).",
+  id: "Ketumbar, jintan, adas manis, cengkih, pala, lada, kapulaga, cabai jawa, pekak (bunga lawang), kayu manis, kayu masohi, dan lainnya (lihat kemasan).",
   en: "Coriander, cumin, fennel, clove, nutmeg, pepper, cardamom, Javanese long pepper, star anise, cinnamon, massoia bark and others (see pack).",
 };
 
@@ -62,7 +61,7 @@ export const products: Product[] = [
   {
     id: "asam_kunci", name: "Asam Jawa Cap Kunci", kind: "asam", dishes: ["asem", "rujak"],
     what: { id: "Asam jawa, 60 butir, dibungkus satu per satu", en: "Tamarind, 60 individually wrapped pieces" },
-    about: { id: "Asam jawa yang dibungkus satu per satu, tersusun lima lajur berisi dua belas butir. Buka seperlunya, sisanya tetap terbungkus.", en: "Tamarind wrapped piece by piece, packed as five strips of twelve. Open what you need and the rest stay wrapped." },
+    about: { id: "Asam jawa yang dibungkus satu per satu, tersusun dalam lima lajur, masing-masing berisi dua belas butir. Buka seperlunya, sisanya tetap terbungkus.", en: "Tamarind wrapped piece by piece, packed as five strips of twelve. Open what you need and the rest stay wrapped." },
     use: { id: "Mulai dari satu butir, tambah sesuai selera. Larutkan dalam sedikit air hangat, remas, saring, lalu tuang ke sayur asem, sambal, atau bumbu rujak.", en: "Start with one piece and add to taste. Soften it in a little warm water, squeeze, strain, then add it to soups, sambal or dressings." },
     pack: { id: "5 × 12 butir", en: "5 × 12 pieces" },
     label: { bg: "#ffc21a", ink: "#d92b1c", emblem: "kunci", brand: "Cap Kunci", title: "Asam Jawa" },
@@ -89,9 +88,9 @@ export const products: Product[] = [
   {
     id: "bumbu_gulai_aroma_spesial", name: "Bumbu Gulai Aroma Spesial", kind: "racikan", dishes: ["gulai"], grams: 250,
     what: { id: "Racikan bubuk untuk gulai", en: "Ground spice blend for gulai curry" },
-    about: { id: "Untuk gulai kambing, sapi, atau ayam. Mirip racikan rendangnya, dengan tambahan halba.", en: "For goat, beef or chicken gulai. Close to the rendang blend, with fenugreek added." },
+    about: { id: "Untuk gulai kambing, sapi, atau ayam. Mirip racikan rendangnya, dengan tambahan halba (kelabat).", en: "For goat, beef or chicken gulai. Close to the rendang blend, with fenugreek added." },
     use: { id: "Dua sendok makan untuk 1 kg daging.", en: "Two tablespoons for 1 kg of meat." },
-    composition: { id: MIX.id.replace("lada,", "lada, halba,"), en: MIX.en.replace("pepper,", "pepper, fenugreek,") }, maker: "UD Inti Sari Rasa, Jakarta", marks: { id: "P-IRT 211317201217, logo halal", en: "P-IRT 211317201217, halal logo" },
+    composition: { id: MIX.id.replace("lada,", "lada, halba (kelabat),"), en: MIX.en.replace("pepper,", "pepper, fenugreek,") }, maker: "UD Inti Sari Rasa, Jakarta", marks: { id: "P-IRT 211317201217, logo halal", en: "P-IRT 211317201217, halal logo" },
     label: { bg: "#ff9d66", ink: "#96141a", emblem: "gadang", brand: "Aroma Spesial", title: "Gulai" },
     images: img("bumbu_gulai_aroma_spesial", "bumbu_gulai_aroma_spesial_2"),
   },
@@ -136,6 +135,7 @@ export const products: Product[] = [
     what: { id: "Renceng saset untuk enam masakan", en: "Hanging sachets for six dishes" },
     about: { id: "Satu saset, satu masakan: opor, gulai, rendang, semur, soto, dan sop. Digantung di warung, disobek saat dibeli.", en: "One sachet, one dish: opor, gulai, rendang, semur, soto and sop. Shops hang them up and tear one off per customer." },
     use: { id: "Pilih saset sesuai masakan, tumis bersama bumbu segar.", en: "Pick the sachet for your dish and fry it with fresh aromatics." },
+    maker: "St. Sulaiman",
     label: { bg: "#74dd9b", ink: "#0d4a2a", emblem: "gadang", brand: "Cap Rumah Minang", title: "Bumbu Masak" },
     images: img("bumbu_cap_rumah_minang"),
   },
@@ -196,7 +196,7 @@ export const recipes: Recipe[] = [
   },
   {
     id: "kambing", title: { id: "Gulai kambing Cap Udang", en: "Cap Udang goat gulai" }, from: "Cap Udang", product: "bumbu_kambing_cap_udang",
-    serve: { id: "Takaran bumbu sesuai selera", en: "Spice to taste" },
+    serve: { id: "Daging kambing, takaran bumbu sesuai selera", en: "Goat meat, spice to taste" },
     fresh: [
       { id: "Bawang merah, bawang putih, lengkuas, jahe", en: "Shallots, garlic, galangal, ginger" },
       { id: "Daun kunyit, daun jeruk, serai, cabai", en: "Turmeric leaf, lime leaf, lemongrass, chilli" }, { id: "Santan", en: "Coconut milk" },

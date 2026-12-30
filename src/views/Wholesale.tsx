@@ -13,7 +13,7 @@ export default function Wholesale() {
   const { tx } = useLang();
   const [f, setF] = useState({ type: 0, place: "", pick: [] as string[], qty: "", resale: false });
   const [tab, setTab] = useState(0);
-  const tabs = [{ name: tx({ id: "Bumbu dan asam", en: "Blends and tamarind" }), list: products.map((p) => ({ id: p.id, name: p.name })) }, { name: tx({ id: "Rempah kering", en: "Dry spices" }), list: DRY.map((d) => ({ id: d.id, name: tx(d.name) })) }];
+  const tabs = [{ name: tx({ id: "Produk kemasan", en: "Packed products" }), list: products.map((p) => ({ id: p.id, name: p.name })) }, { name: tx({ id: "Rempah kering", en: "Dry spices" }), list: DRY.map((d) => ({ id: d.id, name: tx(d.name) })) }];
   const flip = (id: string) => setF((s) => ({ ...s, pick: s.pick.includes(id) ? s.pick.filter((x) => x !== id) : [...s.pick, id] }));
   const names = f.pick.map((i) => products.find((p) => p.id === i)?.name ?? tx(DRY.find((d) => d.id === i)!.name));
   const msg = [tx({ id: "Halo Bayhaqie Bumbu, saya mau minta penawaran grosir.", en: "Hello Bayhaqie Bumbu, I’d like a wholesale quote." }), `${tx({ id: "Usaha", en: "Buyer" })}: ${tx(TYPES[f.type])}`, `${tx({ id: "Tujuan", en: "Destination" })}: ${f.place || "-"}`, `${tx({ id: "Produk", en: "Products" })}: ${names.join(", ") || "-"}`, `${tx({ id: "Jumlah", en: "Quantity" })}: ${f.qty || "-"}`, f.resale ? tx({ id: "Untuk dijual lagi.", en: "For resale." }) : ""].filter(Boolean).join("\n");

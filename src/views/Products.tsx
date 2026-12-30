@@ -12,7 +12,7 @@ export default function Products() {
   return (
     <section className="page wrap">
       <h1>{tx({ id: "Produk", en: "Products" })}</h1>
-      <p className="lead">{tx({ id: "Sampulnya kami gambar sendiri. Arahkan kursor atau buka produknya untuk melihat foto asli, atau minta foto terbaru lewat WhatsApp. Asam kandis dijual tanpa merek.", en: "We drew the covers ourselves. Hover or open a product to see the real photo, or ask for recent ones on WhatsApp. Asam kandis is sold unbranded, so its cover shows the fruit rind." })}</p>
+      <p className="lead">{tx({ id: "Sampulnya kami gambar sendiri. Arahkan kursor atau buka produknya untuk melihat foto asli, atau minta foto terbaru lewat WhatsApp. Asam kandis dijual tanpa merek, jadi sampulnya bergambar kulit buahnya.", en: "We drew the covers ourselves. Hover or open a product to see the real photo, or ask for recent ones on WhatsApp. Asam kandis is sold unbranded, so its cover shows the fruit rind." })}</p>
       <div className="filter">
         <div className="chips dark" role="group" aria-label={tx({ id: "Jenis", en: "Type" })}>
           <button aria-pressed={!kind} onClick={() => setKind("")}>{tx({ id: "Semua", en: "All" })}</button>
