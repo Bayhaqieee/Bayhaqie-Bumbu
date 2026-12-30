@@ -33,7 +33,7 @@ Create the app first:
 2. If the console asks for a developer profile, choose **Shopee Seller**, verify the shop's seller account, and pick **Individual Seller** or **Registered Business Seller**. The type can't be changed later. Shopee reviews the profile first.
 3. Select **Create App**. For the category choose **Seller In House System**, meaning a system the seller uses for their own shop. Fill in a name, description and logo. For the redirect URL domain, enter the site's address. The test and live apps have separate redirect domains: for a test on your own computer, set the **test** one to `http://localhost:3000`. If they don't match, Shopee answers "The domain of redirect is not consistent with the Redirect URL Domain declared in console".
 4. The app starts with **test** keys, which only work with sandbox shops. To get **live** keys, select **Go Live** on the app and submit the form. Shopee reviews it.
-5. If the form offers an IP address whitelist, leave it off. Vercel's IP addresses change, so a whitelist would block the site. If the dashboard later shows `source_ip_undeclared`, Shopee requires a whitelist and the sync needs a server with a fixed IP address.
+5. In the form's **Declaration of IT Assets**, select **IP address(es) unavailable** and give the reason: the site runs on Vercel, whose outgoing IP addresses change. Shopee prefers fixed addresses and may ask for this declaration again from time to time. Don't enter a guessed address. If the dashboard later shows `source_ip_undeclared`, Shopee is refusing calls from undeclared addresses, and the sync needs a server with a fixed IP address.
 
 Labels can differ by country and may change. Shopee decides who qualifies, and individual sellers may be refused in some countries.
 
