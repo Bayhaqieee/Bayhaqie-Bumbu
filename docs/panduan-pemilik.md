@@ -12,11 +12,12 @@ Datanya diperbarui sendiri setiap malam. Untuk angka terbaru, tekan **Perbarui d
 
 - **Penjualan** adalah harga barang yang dibeli, sebelum dipotong Shopee.
 - **Diterima dari Shopee** adalah uang yang benar-benar diteruskan ke Anda. Hanya pesanan selesai yang dihitung.
-- **Perkiraan habis** dihitung dari penjualan 30 hari terakhir.
+- **Perkiraan habis** dihitung dari penjualan 30 hari terakhir. Kalau tinggal 14 hari atau kurang, ada saran jumlah yang perlu ditambah.
+- **Lihat daftar kirim** berisi pesanan yang belum dikirim, yang paling mendesak di atas.
 - Penjualan lewat WhatsApp tidak masuk, karena semua angkanya dari Shopee.
 - Laba tidak ditampilkan, karena Shopee tidak tahu harga modal Anda.
 
-Tombol **Salin ringkasan** menyiapkan teks untuk WhatsApp. **Salin untuk Excel** menyalin daftar pesanannya.
+Tombol **Salin ringkasan** menyiapkan teks untuk WhatsApp. **Salin untuk Excel** menyalin daftar pesanannya, lalu tempel di Excel atau Google Sheets.
 
 ## Kalau Shopee minta disambungkan lagi
 

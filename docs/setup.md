@@ -27,9 +27,21 @@ The secret key can read and write everything, so it is only used on the server.
 
 ## 3. Shopee
 
-1. At [open.shopee.com](https://open.shopee.com), open the app and copy its Partner ID and Partner Key.
-2. Add the site's domain to the app's redirect URLs.
-3. Set `SHOPEE_PARTNER_ID`, `SHOPEE_PARTNER_KEY` and `SHOPEE_SHOP_ID`. Use `SHOPEE_ENV=sandbox` for a test app. The Shop ID is the first number in any product link of the shop: `...-i.SHOPID.ITEMID`.
+Create the app first:
+
+1. Sign in at [open.shopee.com](https://open.shopee.com) and open **Console > App Management > App List**.
+2. If the console asks for a developer profile, choose **Shopee Seller**, verify the shop's seller account, and pick **Individual Seller** or **Registered Business Seller**. The type can't be changed later. Shopee reviews the profile first.
+3. Select **Create App**. For the category choose **Seller In House System**, meaning a system the seller uses for their own shop. Fill in a name, description and logo. For the redirect URL domain, enter the site's address.
+4. The app starts with **test** keys, which only work with sandbox shops. To get **live** keys, select **Go Live** on the app and submit the form. Shopee reviews it.
+5. If the form offers an IP address whitelist, leave it off. Vercel's IP addresses change, so a whitelist would block the site.
+
+Labels can differ by country and may change. Shopee decides who qualifies, and individual sellers may be refused in some countries.
+
+Then connect the shop:
+
+1. Copy the live Partner ID and Partner Key from the app's page.
+2. Check that the live redirect URL domain matches `SITE_URL`.
+3. Set `SHOPEE_PARTNER_ID`, `SHOPEE_PARTNER_KEY` and `SHOPEE_SHOP_ID`. Use `SHOPEE_ENV=sandbox` for a test app. The Shop ID is the first number in any product link of the shop: `...-i.SHOPID.ITEMID`. Pasting that whole last part also works.
 4. Optional: `SHOPEE_SYNC_FROM=2025-01-01` sets how far back order history goes. The default is 1 January last year.
 5. Open `/dasbor`, sign in, choose **Sambungkan Shopee** and approve with the seller account.
 6. Choose **Perbarui data**. The first run reads the history in steps. If it stops, press it again and it continues where it left off.
@@ -45,7 +57,7 @@ A product page shows the Shopee price and stock when the Shopee item's **parent 
 ## 4. RajaOngkir (optional)
 
 1. Get a key at [rajaongkir.com](https://rajaongkir.com).
-2. Find the ID of the sender's district with the destination search in their API.
+2. Find the sender's ID with the destination search in their API. This is RajaOngkir's own number, not a postcode.
 3. Set `RAJAONGKIR_API_KEY` and `RAJAONGKIR_ORIGIN_ID`.
 
 Answers are cached for a day to save quota. If the service fails or the quota runs out, the calculator goes back to estimates.

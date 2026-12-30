@@ -30,6 +30,24 @@ test("tarif kurir langsung menggantikan perkiraan", async ({ page }) => {
   await page.route("**/api/ongkir/tujuan*", (r) => r.fulfill({ json: { on: true, places: [{ id: 77, label: "COBLONG, BANDUNG, JAWA BARAT, 40132" }] } })); await page.route("**/api/ongkir/harga*", (r) => r.fulfill({ json: { rates: [{ name: "JNE", service: "REG", cost: 55000, etd: "2-3" }] } }));
   await open(page, "/ongkir"); await page.getByLabel("Kota dan kode pos").fill("coblong"); await page.locator(".spots button").click(); await expect(page.locator(".rates")).toContainText("Rp55.000"); expect(await text(page, ".slip .wa")).toMatch(/BANDUNG[\s\S]*JNE REG: Rp55\.000/);
 });
+test("tujuan yang salah tidak pernah memakai perkiraan daerah lain", async ({ page }) => {
+  await page.route("**/api/ongkir/tujuan*", (r) => r.fulfill({ json: { on: true, places: [{ id: 5, label: "MEDAN KOTA, MEDAN, SUMATERA UTARA, 20211" }] } })); await page.route("**/api/ongkir/harga*", (r) => r.fulfill({ json: { rates: [], error: true } }));
+  await open(page, "/ongkir"); await page.getByLabel("Kota dan kode pos").fill("medan"); await page.locator(".spots button").click(); await expect(page.locator(".slip .ask")).toContainText("belum tersedia"); await expect(page.locator(".quote")).toHaveCount(0);
+  await page.getByRole("button", { name: "Luar negeri" }).click(); expect(await text(page, ".slip .wa")).toContain("Tujuan: Malaysia"); expect(await text(page, ".slip .wa")).not.toContain("MEDAN");
+});
+test("berat desimal kecil dan daftar rempah terbawa ke ongkir", async ({ page }) => {
+  await open(page, "/rempah"); await page.locator(".tile").nth(3).click(); await page.locator(".pick-list input").fill(""); await page.locator(".pick-list input").pressSequentially("0,05"); await expect(page.locator(".pick-list input")).toHaveValue("0,05"); expect(await text(page, ".pick-list .wa")).toContain("0,05 kg");
+  await page.getByRole("link", { name: "Cek ongkir daftar ini" }).click(); await expect(page.locator(".row select")).toHaveValue("kayu-manis"); await expect(page.getByLabel("Kg per pak")).toHaveValue("0.05");
+});
+test("menu ponsel tertutup saat kembali ke halaman sebelumnya", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 }); await open(page, "/kontak"); await page.getByRole("link", { name: "Cek ongkir dulu" }).click(); await page.waitForURL("**/ongkir"); await page.locator(".burger").click(); await expect(page.locator(".sheet")).toBeVisible();
+  await page.goBack(); await expect(page.locator(".sheet")).toHaveCount(0); expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+});
+test("pengunjung luar ditawari bahasa Inggris dan tautan lang=en langsung berbahasa Inggris", async ({ browser }) => {
+  const c = await browser.newContext({ locale: "en-GB" }), p = await c.newPage(); await open(p, "/kontak"); await p.getByRole("button", { name: "View in English" }).click(); await expect(p.locator("h1")).toHaveText("Just ask us"); await expect(p.locator(".offer")).toHaveCount(0); await c.close();
+  const d = await browser.newContext({ locale: "id-ID" }), q = await d.newPage(); await open(q, "/rempah?lang=en"); await expect(q.locator("h1")).toHaveText("Dry spices"); await d.close();
+});
+test("tanpa JavaScript, menu dan judul tetap terlihat", async ({ browser }) => { const c = await browser.newContext({ javaScriptEnabled: false }), p = await c.newPage(); await p.goto(U); await expect(p.locator(".bar .logo")).toBeVisible(); await expect(p.locator("h1")).toBeVisible(); expect(await p.locator(".bar").evaluate((e) => getComputedStyle(e).opacity)).toBe("1"); await c.close(); });
 test("bahasa Inggris tersimpan", async ({ page }) => { await open(page, "/rempah"); await page.locator(".lang").click(); await expect(page.locator("h1")).toHaveText("Dry spices"); await page.goto(U + "/kontak"); await expect(page.locator("h1")).toHaveText("Just ask us"); });
 test("tanpa pengaturan, dasbor hanya berisi contoh", async ({ page }) => {
   await open(page, "/dasbor"); await expect(page.locator(".sample")).toContainText("Semua angka di sini contoh"); await expect(page.locator(".dash")).not.toContainText(/Laba|Modal|Grosir|WhatsApp/);
