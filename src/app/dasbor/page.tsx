@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { jakartaDay, type DashData } from "@/lib/dash";
 import { sampleData } from "@/lib/sample";
-import { ownerEnv } from "@/lib/server/env";
+import { missingEnv, ownerEnv } from "@/lib/server/env";
 import { loadDash } from "@/lib/server/ready";
 import { isOwner } from "@/lib/server/session";
 import View, { type Mode } from "@/views/Dashboard";
@@ -17,6 +17,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
     if (!(await isOwner())) mode = "masuk";
     else try { data = await loadDash(); mode = data ? "siap" : "sambung"; } catch (e) { console.error(e); mode = "rusak"; }
   }
+  const hours = data?.syncedAt ? (new Date().getTime() - Date.parse(data.syncedAt)) / 36e5 : 0;
   if (mode === "contoh" || mode === "sambung") data = sampleData(today);
-  return <View mode={mode} data={data} today={today} news={news} />;
+  return <View mode={mode} data={data} today={today} news={news} missing={mode === "sambung" ? missingEnv() : []} late={mode === "siap" && hours > 36 ? Math.round(hours / 24) : 0} />;
 }

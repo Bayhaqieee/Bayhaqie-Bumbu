@@ -21,16 +21,19 @@ export const show = (d: string, o: Intl.DateTimeFormatOptions) => new Date(d + "
 
 export type Period = "hari" | "bulan" | "tahun";
 export interface Range { from: string; to: string }
-/** Rentang yang dipilih dan pembandingnya, dipotong di hari ini supaya perbandingannya setara. */
-export function ranges(p: Period, day: string, today: string): { now: Range; was: Range; wasName: string } {
+/** Rentang yang dipilih, lalu base dan was yang dibandingkan. Hari ini belum selesai, jadi perbandingannya berhenti di kemarin; null berarti belum ada yang bisa dibandingkan. */
+export function ranges(p: Period, day: string, today: string): { now: Range; base: Range | null; was: Range | null; wasName: string } {
   const cut = (d: string) => (d > today ? today : d);
-  if (p === "hari") return { now: { from: day, to: day }, was: { from: add(day, -7), to: add(day, -7) }, wasName: `${show(day, { weekday: "long" })} lalu` };
+  if (p === "hari") { const now = { from: day, to: day }; return { now, base: day === today ? null : now, was: day === today ? null : { from: add(day, -7), to: add(day, -7) }, wasName: `${show(day, { weekday: "long" })} minggu sebelumnya` }; }
+  const yesterday = add(today, -1);
   if (p === "bulan") {
-    const from = day.slice(0, 8) + "01", end = add(addMonth(from, 1), -1), to = cut(end), wf = addMonth(from, -1), we = add(from, -1);
-    return { now: { from, to }, was: { from: wf, to: to === end ? we : [add(wf, gap(from, to)), we].sort()[0] }, wasName: to === end ? "bulan sebelumnya" : "tanggal yang sama bulan lalu" };
+    const from = day.slice(0, 8) + "01", end = add(addMonth(from, 1), -1), to = cut(end), wf = addMonth(from, -1), we = add(from, -1), full = to < today, bt = full ? to : yesterday;
+    if (bt < from) return { now: { from, to }, base: null, was: null, wasName: "" };
+    return { now: { from, to }, base: { from, to: bt }, was: { from: wf, to: full ? we : [add(wf, gap(from, bt)), we].sort()[0] }, wasName: full ? "bulan sebelumnya" : "tanggal yang sama bulan lalu" };
   }
-  const y = day.slice(0, 4), end = `${y}-12-31`, to = cut(end);
-  return { now: { from: `${y}-01-01`, to }, was: { from: `${+y - 1}-01-01`, to: to === end ? `${+y - 1}-12-31` : addMonth(to, -12) }, wasName: to === end ? "tahun sebelumnya" : "periode yang sama tahun lalu" };
+  const y = day.slice(0, 4), from = `${y}-01-01`, to = cut(`${y}-12-31`), full = to < today, bt = full ? to : yesterday;
+  if (bt < from) return { now: { from, to }, base: null, was: null, wasName: "" };
+  return { now: { from, to }, base: { from, to: bt }, was: { from: `${+y - 1}-01-01`, to: addMonth(bt, -12) }, wasName: full ? "tahun sebelumnya" : "periode yang sama tahun lalu" };
 }
 const within = (d: string, r: Range) => d >= r.from && d <= r.to;
 
@@ -44,8 +47,8 @@ export const GROUPS = [
 const groupOf = (s: string) => GROUPS.find((g) => g.of.includes(s))?.name ?? "Lainnya";
 const tally = <T,>(a: T[], key: (x: T) => string) => { const m = new Map<string, number>(); for (const x of a) { const k = key(x); if (k) m.set(k, (m.get(k) ?? 0) + 1); } return [...m.entries()].sort((x, y) => y[1] - x[1]); };
 
-export function sum(all: Order[], r: Range) {
-  const made = all.filter((o) => within(o.date, r)), list = made.filter(counts), rev = list.reduce((a, o) => a + value(o), 0), units = list.reduce((a, o) => a + o.items.reduce((b, i) => b + i.qty, 0), 0);
+export function sum(all: Order[], r: Range | null) {
+  const made = r ? all.filter((o) => within(o.date, r)) : [], list = made.filter(counts), rev = list.reduce((a, o) => a + value(o), 0), units = list.reduce((a, o) => a + o.items.reduce((b, i) => b + i.qty, 0), 0);
   const settled = list.filter((o) => o.income), base = settled.reduce((a, o) => a + value(o), 0), of = (k: keyof Income) => settled.reduce((a, o) => a + o.income![k], 0);
   const cuts = { voucher: of("voucher"), commission: of("commission"), service: of("service"), transaction: of("transaction"), affiliate: of("affiliate") }, received = of("received");
   // sisanya antara lain selisih ongkir, pajak, dan pengembalian dana, supaya jumlahnya selalu pas
@@ -55,21 +58,24 @@ export function sum(all: Order[], r: Range) {
     status: tally(made, (o) => groupOf(o.status)), pay: tally(list, (o) => o.pay), carrier: tally(list, (o) => o.carrier), made: made.length, cancelled: dead.length, why: tally(dead, (o) => o.reason) };
 }
 export function topProducts(list: Order[]) {
-  const m = new Map<number, { id: number; name: string; qty: number; rev: number }>();
-  for (const o of list) for (const i of o.items) { const t = m.get(i.id) ?? { id: i.id, name: i.name, qty: 0, rev: 0 }; t.qty += i.qty; t.rev += i.qty * i.price; m.set(i.id, t); }
+  const m = new Map<number, { id: number; name: string; qty: number; rev: number; models: Map<string, number> }>();
+  for (const o of list) for (const i of o.items) { const t = m.get(i.id) ?? { id: i.id, name: i.name, qty: 0, rev: 0, models: new Map<string, number>() }; if (i.model) t.models.set(i.model, (t.models.get(i.model) ?? 0) + i.qty); t.qty += i.qty; t.rev += i.qty * i.price; m.set(i.id, t); }
   return [...m.values()].sort((a, b) => b.rev - a.rev);
 }
-/** Perkiraan hari sampai habis, dari penjualan 30 hari terakhir. */
+/** Perkiraan hari sampai habis dan jumlah yang perlu ditambah untuk 30 hari, dari penjualan 30 hari terakhir. Toko baru memakai jumlah hari sejak pesanan pertamanya. */
 export function stockLeft(products: Product[], orders: Order[], today: string) {
-  const from = add(today, -29), used = new Map<number, number>();
+  const from = add(today, -29), first = orders.reduce((a, o) => (o.date < a ? o.date : a), today), span = Math.max(1, Math.min(30, gap(first, today) + 1)), used = new Map<number, number>();
   for (const o of orders) if (o.date >= from && counts(o)) for (const i of o.items) used.set(i.id, (used.get(i.id) ?? 0) + i.qty);
-  return products.map((p) => { const n = used.get(p.id) ?? 0; return { ...p, days: p.stock <= 0 ? 0 : n ? Math.floor((p.stock * 30) / n) : Infinity }; }).sort((a, b) => a.days - b.days || a.stock - b.stock);
+  return products.map((p) => { const n = used.get(p.id) ?? 0; return { ...p, need: Math.max(0, Math.ceil((n * 30) / span) - Math.max(0, p.stock)), days: p.stock <= 0 ? 0 : n ? Math.max(1, Math.floor((p.stock * span) / n)) : Infinity }; }).sort((a, b) => a.days - b.days || a.stock - b.stock);
 }
 export function repeatBuyers(all: Order[], list: Order[], from: string) {
   const n = tally(list, (o) => o.buyer), before = new Set(all.filter((o) => o.date < from && counts(o)).map((o) => o.buyer));
   return { count: n.length, back: n.filter(([b, k]) => k > 1 || before.has(b)).length };
 }
 export const OPEN_RETURN = ["REQUESTED", "ACCEPTED", "PROCESSING", "JUDGING", "SELLER_DISPUTE"];
+/** Nama ukuran dari Shopee berbahasa Inggris. Yang tidak dikenal ditampilkan apa adanya. */
+const METRIC: Record<string, string> = { "late shipment rate": "Terlambat kirim", "non-fulfilment rate": "Pesanan tidak terpenuhi", "non-fulfillment rate": "Pesanan tidak terpenuhi", "cancellation rate": "Pembatalan oleh toko", "return-refund rate": "Pengembalian barang atau dana", "return/refund rate": "Pengembalian barang atau dana", "response rate": "Chat yang dibalas", "chat response rate": "Chat yang dibalas", "response time": "Lama membalas chat", "preparation time": "Lama menyiapkan pesanan", "pre-order listing rate": "Produk pre-order", "days of pre-order listing violation": "Hari pelanggaran pre-order", "shop rating": "Nilai toko", "fast handover rate": "Serah kirim cepat", "on-time pickup failure rate": "Gagal dijemput tepat waktu" };
+export const metricName = (n: string) => METRIC[n.trim().toLowerCase()] ?? n;
 export const RATING = ["", "Buruk", "Perlu diperbaiki", "Baik", "Sangat baik"];
 const UNIT = ["", "", "%", " detik", " hari", " jam"];
 export const metric = (n: number, unit: number) => n.toLocaleString("id-ID", { maximumFractionDigits: 2 }) + (UNIT[unit] ?? "");

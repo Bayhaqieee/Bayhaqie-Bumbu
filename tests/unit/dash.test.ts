@@ -19,15 +19,17 @@ describe("hitungan dasbor", () => {
     expect(m.base - m.voucher - m.commission - m.service - m.transaction - m.affiliate + m.other).toBe(m.received); expect(m).toMatchObject({ other: -150, waiting: 10000, waitingN: 1 });
   });
   it("membandingkan rentang yang setara", () => {
-    expect(ranges("bulan", "2026-12-30", "2026-12-30").was).toEqual({ from: "2026-11-01", to: "2026-11-30" });
+    expect(ranges("bulan", "2026-12-30", "2026-12-30")).toMatchObject({ now: { to: "2026-12-30" }, base: { to: "2026-12-29" }, was: { from: "2026-11-01", to: "2026-11-29" } });
+    expect(ranges("bulan", "2026-11-05", "2026-12-30")).toMatchObject({ base: { to: "2026-11-30" }, was: { from: "2026-10-01", to: "2026-10-31" } }); expect(ranges("bulan", "2026-12-01", "2026-12-01").was).toBeNull();
     expect(ranges("bulan", "2026-03-31", "2026-03-31").was).toEqual({ from: "2026-02-01", to: "2026-02-28" });
-    expect(ranges("tahun", "2026-06-10", "2026-06-10").was).toEqual({ from: "2025-01-01", to: "2025-06-10" });
-    expect(ranges("hari", "2026-12-30", "2026-12-30").was.from).toBe("2026-12-23");
+    expect(ranges("tahun", "2026-06-10", "2026-06-10").was).toEqual({ from: "2025-01-01", to: "2025-06-09" }); expect(ranges("tahun", "2025-06-10", "2026-06-10").was).toEqual({ from: "2024-01-01", to: "2024-12-31" });
+    expect(ranges("hari", "2026-12-29", "2026-12-30").was?.from).toBe("2026-12-22"); expect(ranges("hari", "2026-12-30", "2026-12-30").was).toBeNull();
   });
   it("memakai tanggal Jakarta", () => { expect(jakartaDay("2026-12-31T17:30:00Z")).toBe("2027-01-01"); expect(jakartaDay("2026-12-31T16:30:00Z")).toBe("2026-12-31"); });
   it("memperkirakan stok, pembeli berulang, dan produk terlaris", () => {
     const o = [order("1", "2026-12-10", "COMPLETED", 30), order("2", "2026-12-11", "COMPLETED", 1, { buyer: "b" }), order("0", "2026-10-01", "COMPLETED", 1)], p = (id: number, stock: number) => ({ id, stock }) as Product;
     expect(stockLeft([p(1, 31), p(2, 5), p(3, 0)], o, "2026-12-30").map((x) => [x.id, x.days])).toEqual([[3, 0], [1, 30], [2, Infinity]]);
+    const young = [order("9", "2026-12-26", "COMPLETED", 10)]; expect(stockLeft([p(1, 20)], young, "2026-12-30")[0]).toMatchObject({ days: 10, need: 40 }); expect(stockLeft([p(1, 1)], o, "2026-12-30")[0].days).toBe(1);
     expect(repeatBuyers(o, o.slice(0, 2), "2026-12-01")).toEqual({ count: 2, back: 1 }); expect(topProducts(o)[0]).toMatchObject({ qty: 32, rev: 320000 });
   });
   it("menilai target kesehatan toko", () => { expect(metricOk({ name: "", value: 5, unit: 2, target: 10, sign: "<" })).toBe(true); expect(metricOk({ name: "", value: 60, unit: 2, target: 70, sign: ">=" })).toBe(false); expect(metricOk({ name: "", value: 1, unit: 1 })).toBeNull(); });
