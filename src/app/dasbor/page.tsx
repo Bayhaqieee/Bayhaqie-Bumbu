@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { jakartaDay, type DashData } from "@/lib/dash";
 import { sampleData } from "@/lib/sample";
-import { missingEnv, ownerEnv } from "@/lib/server/env";
+import { missingEnv, ownerEnv, sandboxOn } from "@/lib/server/env";
 import { loadDash } from "@/lib/server/ready";
 import { isOwner } from "@/lib/server/session";
 import View, { type Mode } from "@/views/Dashboard";
@@ -19,5 +19,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   }
   const hours = data?.syncedAt ? (new Date().getTime() - Date.parse(data.syncedAt)) / 36e5 : 0;
   if (mode === "contoh" || mode === "sambung") data = sampleData(today);
-  return <View mode={mode} data={data} today={today} news={news} missing={mode === "sambung" ? missingEnv() : []} late={mode === "siap" && hours > 36 ? Math.round(hours / 24) : 0} />;
+  return <View mode={mode} data={data} today={today} news={news} trial={(mode === "siap" || mode === "sambung") && sandboxOn()} missing={mode === "sambung" ? missingEnv() : []} late={mode === "siap" && hours > 36 ? Math.round(hours / 24) : 0} />;
 }

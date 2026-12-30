@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "./db";
-import { dbEnv, shopeeEnv } from "./env";
+import { dbEnv, sandboxOn, shopeeEnv } from "./env";
 import { shopCall } from "./shopee";
 import type { DashData, Health, Item, Income } from "@/lib/dash";
 import { jakartaDay } from "@/lib/dash";
@@ -30,7 +30,7 @@ export async function loadDash(): Promise<DashData | null> {
 export interface Live { price: number; stock: number; url: string }
 /** Harga dan stok Shopee untuk halaman produk, dicocokkan lewat SKU induk supaya tidak pernah salah barang. */
 export async function liveProduct(id: string): Promise<Live | null> {
-  const s = shopeeReady(); if (!s) return null;
+  const s = shopeeReady(); if (!s || sandboxOn()) return null; // harga toko uji tidak boleh tampil ke pembeli
   try {
     const [p] = await db.some<{ item_id: number; price: number; stock: number }>("shopee_product", `select=item_id,price,stock&shop_id=eq.${s.env.shopId}&sku=eq.${encodeURIComponent(id)}&limit=1`, 3600);
     return p ? { price: +p.price, stock: p.stock, url: `https://shopee.co.id/product/${s.env.shopId}/${p.item_id}` } : null;
