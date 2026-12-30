@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { SHOPEE, wa, WA_SHOW } from "@/lib/data";
 import { MARK_B, MARK_LEAF } from "@/lib/logo";
-import { useLang } from "@/lib/i18n";
+import { keepIndonesian, useLang, useOffer } from "@/lib/i18n";
 import { replayOpening } from "./Hero";
 
 const LINKS: { href: string; t: { id: string; en: string } }[] = [
@@ -20,31 +20,32 @@ const HELLO = { id: "Halo Bayhaqie Bumbu, saya mau tanya produk.", en: "Hello Ba
 
 export default function Shell({ children }: { children: ReactNode }) {
   const { lang, toggle, tx } = useLang();
-  const path = usePathname();
-  const [open, setOpen] = useState(false);
+  const path = usePathname(), offer = useOffer();
+  // menu dicatat per halaman, jadi tombol Kembali di peramban ikut menutupnya
+  const [at, setAt] = useState<string | null>(null), open = at === path, close = () => setAt(null);
   useEffect(() => {
     if (!open) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    document.documentElement.style.overflow = "hidden"; window.addEventListener("keydown", esc);
-    return () => { document.documentElement.style.overflow = ""; window.removeEventListener("keydown", esc); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setAt(null); }, wide = matchMedia("(min-width:1121px)"), grow = () => setAt(null);
+    document.documentElement.style.overflow = "hidden"; window.addEventListener("keydown", esc); wide.addEventListener("change", grow);
+    return () => { document.documentElement.style.overflow = ""; window.removeEventListener("keydown", esc); wide.removeEventListener("change", grow); };
   }, [open]);
   if (path.startsWith("/dasbor")) return <>{children}</>;
-  const nav = LINKS.map((l) => <Link key={l.href} href={l.href} aria-current={path.startsWith(l.href) ? "page" : undefined} onClick={() => setOpen(false)}>{tx(l.t)}</Link>);
+  const nav = LINKS.map((l) => <Link key={l.href} href={l.href} aria-current={path.startsWith(l.href) ? "page" : undefined} onClick={close}>{tx(l.t)}</Link>);
   return (
     <>
       <a className="jump" href="#isi">{tx({ id: "Langsung ke isi", en: "Skip to content" })}</a>
       <header className="bar">
-        <Link href="/" className="logo" onClick={() => setOpen(false)}>
+        <Link href="/" className="logo" onClick={close}>
           <svg viewBox="6 2 84 96" aria-hidden="true"><path d={MARK_B} fill="currentColor" /><path d={MARK_LEAF} className="leaf" /></svg>
           <span>Bayhaqie Bumbu</span>
         </Link>
         <nav className="links" aria-label={tx({ id: "Menu utama", en: "Main menu" })}>{nav}</nav>
         <button className="lang" onClick={toggle} aria-label={tx({ id: "Switch to English", en: "Ganti ke Bahasa Indonesia" })}><span className={lang === "id" ? "on" : ""}>ID</span><span className={lang === "en" ? "on" : ""}>EN</span></button>
-        <button className="burger" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((o) => !o)}>{open ? tx({ id: "Tutup", en: "Close" }) : "Menu"}</button>
+        <button className="burger" aria-expanded={open} aria-controls="menu" onClick={() => setAt(open ? null : path)}>{open ? tx({ id: "Tutup", en: "Close" }) : "Menu"}</button>
       </header>
       {open && <nav id="menu" className="sheet" aria-label={tx({ id: "Menu utama", en: "Main menu" })}>{nav}</nav>}
-      <main id="isi">{children}</main>
-      <footer className="foot">
+      <main id="isi" inert={open}>{children}</main>
+      <footer className="foot" inert={open}>
         <div className="wrap foot-in">
           <div className="foot-say">
             <h2>{tx({ id: "Masih ragu pilih yang mana?", en: "Not sure which one to pick?" })}</h2>
@@ -59,6 +60,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </footer>
+      {offer && !open && <div className="offer" lang="en"><button onClick={toggle}>View in English</button><button onClick={keepIndonesian} lang="id">Tetap Indonesia</button></div>}
     </>
   );
 }
