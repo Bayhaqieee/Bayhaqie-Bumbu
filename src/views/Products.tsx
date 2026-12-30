@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { DISHES, KINDS, products, type Kind } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
+import Link from "next/link";
 import Card from "@/components/Card";
 export default function Products() {
   const { tx } = useLang();
@@ -19,7 +20,7 @@ export default function Products() {
         </div>
         <label>{tx({ id: "Untuk masakan", en: "For the dish" })}<select value={dish} onChange={(e) => setDish(e.target.value)}><option value="">{tx({ id: "Semua masakan", en: "Any dish" })}</option>{DISHES.map((d) => <option key={d.id} value={d.id}>{tx(d.name)}</option>)}</select></label>
       </div>
-      {list.length ? <div className="grid">{list.map((p) => <Card key={p.id} p={p} />)}</div> : <p className="lead" role="status">{tx({ id: "Tidak ada produk untuk pilihan ini. Coba jenis atau masakan lain.", en: "Nothing matches both filters. Try another type or dish." })}</p>}
+      {list.length ? <div className="grid">{list.map((p) => <Card key={p.id} p={p} />)}{list.length === products.length && <Link href="/rempah" className="card more"><span className="pic"><b>18</b><span>{tx({ id: "rempah kering, dijual per berat", en: "dry spices, sold by weight" })}</span><i aria-hidden="true">→</i></span></Link>}</div> : <p className="lead" role="status">{tx({ id: "Tidak ada produk untuk pilihan ini. Coba jenis atau masakan lain.", en: "Nothing matches both filters. Try another type or dish." })}</p>}
     </section>
   );
 }
