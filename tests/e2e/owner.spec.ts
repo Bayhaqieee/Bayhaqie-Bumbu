@@ -3,6 +3,7 @@ const U = "http://localhost:3102";
 
 test("pintu data pemilik tertutup tanpa login", async ({ request, page }) => {
   expect((await request.post(U + "/api/shopee/sync")).status()).toBe(401); expect((await request.get(U + "/api/shopee/sync")).status()).toBe(401); expect((await request.get(U + "/api/shopee/sync", { headers: { authorization: "Bearer salah" } })).status()).toBe(401);
+  expect((await request.get(U + "/api/keep-alive")).status()).toBe(401); const awake = await request.get(U + "/api/keep-alive", { headers: { authorization: "Bearer rahasia-cron" } }); expect(awake.status()).toBe(200); expect(await awake.json()).toEqual({ ok: true, read: 5 });
   const r = await request.get(U + "/api/shopee/callback/abc?code=kode-sah&shop_id=5678", { maxRedirects: 0 }); expect(r.headers().location).toContain("shopee=gagal");
   await page.goto(U + "/dasbor"); await expect(page.getByLabel("Kata sandi")).toBeVisible(); expect(await page.content()).not.toMatch(/CONTOH\d|SN\d/);
 });

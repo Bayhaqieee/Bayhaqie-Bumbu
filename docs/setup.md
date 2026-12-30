@@ -11,7 +11,7 @@ Put local values in `.env.local`. On Vercel, add them under **Project > Settings
 | `SITE_URL` | The site address without a trailing slash, for example `https://bayhaqie-bumbu.vercel.app`. If the address changes, also change `SITE` in [`src/lib/site.ts`](../src/lib/site.ts), which search and sharing links use |
 | `DASHBOARD_PASSWORD_1`, `_2`, `_3` | One to three passwords, each at least 12 characters. Any of them opens the dashboard. Shorter ones are ignored |
 | `SESSION_SECRET` | At least 32 random characters |
-| `CRON_SECRET` | Random text. Vercel sends it with the daily sync |
+| `CRON_SECRET` | Random text. Vercel sends it with the daily jobs |
 
 If no password is long enough, or the secret is too short, the dashboard stays on sample data. Changing any password signs everyone out.
 
@@ -49,6 +49,12 @@ Then connect the shop:
 After that, Vercel Cron syncs every day at about 01:00 WIB ([`vercel.json`](../vercel.json)).
 
 If the partner key is ever reset, repeat-buyer counts start again, because buyers are stored as codes made with that key.
+
+### Keeping the free database awake
+
+Supabase pauses a free project after about a week without enough database activity. A second daily job, `/api/keep-alive` at about 13:00 WIB, reads every table, so the database stays active even when the Shopee sync fails. It needs `CRON_SECRET`. It can't wake a project that is already paused: restore that one in the Supabase dashboard.
+
+### Access
 
 The app only reads data. It needs access to orders, payments, products, returns, shop information and account health.
 

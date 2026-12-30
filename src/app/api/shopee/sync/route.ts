@@ -1,8 +1,8 @@
 import { revalidatePath } from "next/cache";
-import { NextResponse, type NextRequest } from "next/server";
-import { cronSecret } from "@/lib/server/env";
+import { NextResponse } from "next/server";
+import { isCron } from "@/lib/server/cron";
 import { shopeeReady } from "@/lib/server/ready";
-import { isOwner, same } from "@/lib/server/session";
+import { isOwner } from "@/lib/server/session";
 import { needsOwner, ShopeeError } from "@/lib/server/shopee";
 import { sync } from "@/lib/server/sync";
 
@@ -18,7 +18,6 @@ async function run() {
 /** Tombol di dasbor */
 export async function POST() { return (await isOwner()) ? run() : NextResponse.json({ error: "Masuk dulu." }, { status: 401 }); }
 /** Jadwal harian Vercel Cron, yang mengirim CRON_SECRET sebagai Bearer */
-export async function GET(req: NextRequest) {
-  const secret = cronSecret();
-  return secret && same(req.headers.get("authorization") ?? "", `Bearer ${secret}`) ? run() : NextResponse.json({ error: "Tidak diizinkan." }, { status: 401 });
+export async function GET(req: Request) {
+  return isCron(req) ? run() : NextResponse.json({ error: "Tidak diizinkan." }, { status: 401 });
 }
