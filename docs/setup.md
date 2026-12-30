@@ -31,7 +31,7 @@ Create the app first:
 
 1. Sign in at [open.shopee.com](https://open.shopee.com) and open **Console > App Management > App List**.
 2. If the console asks for a developer profile, choose **Shopee Seller**, verify the shop's seller account, and pick **Individual Seller** or **Registered Business Seller**. The type can't be changed later. Shopee reviews the profile first.
-3. Select **Create App**. For the category choose **Seller In House System**, meaning a system the seller uses for their own shop. Fill in a name, description and logo. For the redirect URL domain, enter the site's address.
+3. Select **Create App**. For the category choose **Seller In House System**, meaning a system the seller uses for their own shop. Fill in a name, description and logo. For the redirect URL domain, enter the site's address. The test and live apps have separate redirect domains: for a test on your own computer, set the **test** one to `http://localhost:3000`. If they don't match, Shopee answers "The domain of redirect is not consistent with the Redirect URL Domain declared in console".
 4. The app starts with **test** keys, which only work with sandbox shops. To get **live** keys, select **Go Live** on the app and submit the form. Shopee reviews it.
 5. If the form offers an IP address whitelist, leave it off. Vercel's IP addresses change, so a whitelist would block the site. If the dashboard later shows `source_ip_undeclared`, Shopee requires a whitelist and the sync needs a server with a fixed IP address.
 
@@ -42,11 +42,13 @@ Then connect the shop:
 1. Copy the live Partner ID and Partner Key from the app's page.
 2. Check that the live redirect URL domain matches `SITE_URL`.
 3. Set `SHOPEE_PARTNER_ID`, `SHOPEE_PARTNER_KEY` and `SHOPEE_SHOP_ID`. With test keys, set `SHOPEE_ENV=sandbox` and put the test shop's number in `SHOPEE_TEST_SHOP_ID` (**Console > Tools > Test Account-Sandbox**). The dashboard then shows a test label, and product pages show no price. Change it back to `live` with the live keys. The Shop ID is the first number in any product link of the shop: `...-i.SHOPID.ITEMID`. Pasting that whole last part also works.
-4. Optional: `SHOPEE_SYNC_FROM=2025-01-01` sets how far back order history goes. The default is 1 January last year.
+4. Optional: `SHOPEE_SYNC_FROM=2025-01-01` sets how far back order history goes. The default is 1 January last year. Set it before the first sync; to change it later, delete that shop's row in `shopee_state` and sync again.
 5. Open `/dasbor`, sign in, choose **Sambungkan Shopee** and approve with the shop's own seller account, not a main or sub-account.
 6. Choose **Perbarui data**. The first run reads the history in steps. If it stops, press it again and it continues where it left off.
 
 After that, Vercel Cron syncs every day at about 01:00 WIB ([`vercel.json`](../vercel.json)).
+
+If the partner key is ever reset, repeat-buyer counts start again, because buyers are stored as codes made with that key.
 
 The app only reads data. It needs access to orders, payments, products, returns, shop information and account health.
 
