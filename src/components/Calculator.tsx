@@ -46,22 +46,23 @@ export default function Calculator({ start, picks, full = false }: { start?: str
   const edit = (i: number, p: Partial<Row>) => setRows((a) => a.map((r, n) => (n === i ? { ...r, ...p } : r)));
   const guessed = rows.some((r) => !item(r.id).kg);
   const list = scope === "id" ? DOMESTIC : COUNTRIES;
-  const area = tx(list.find((x) => x.id === dest[scope])!.name), exact = scope === "id" && spot && spot.label === city ? spot.label : "", place = exact || area;
+  const other = scope === "world" && !dest.world; // negara yang tidak ada di daftar
+  const area = tx(list.find((x) => x.id === dest[scope])?.name ?? { id: "Negara lain", en: "Another country" }), exact = scope === "id" && spot && spot.label === city ? spot.label : "", place = exact || (other && city.trim()) || area;
   // alamat yang dipilih tidak selalu cocok dengan daerah di daftar, jadi perkiraan per daerah tidak dipakai untuknya
-  const checking = !!key && live.key !== key, guess = !rates.length && !exact, any = rows.some((r) => r.qty > 0);
+  const checking = !!key && live.key !== key, guess = !rates.length && !exact, any = rows.some((r) => r.qty > 0), bare = kg > 0 && rows.some((r) => r.qty > 0 && !r.kg);
   const clear = () => { setCity(""); setSpot(null); };
   const rule = scope === "world" ? COUNTRIES.find((x) => x.id === dest.world)?.rule ?? { id: "Tanyakan aturan kiriman makanan ke bea cukai negara Anda sebelum membayar.", en: "Ask your customs authority about food parcels before you pay." } : undefined;
   const money = (n: number) => rp(n);
-  const kgText = (n: number) => n.toLocaleString(lang === "id" ? "id-ID" : "en-US", { maximumFractionDigits: 2 });
+  const kgText = (n: number) => n.toLocaleString(lang === "id" ? "id-ID" : "en-US", { maximumFractionDigits: 3 });
   const free = ITEMS.filter((p) => !rows.some((r) => r.id === p.id));
 
   const text = !any ? tx({ id: "Halo Bayhaqie Bumbu, saya mau tanya ongkir.", en: "Hello Bayhaqie Bumbu, I have a question about shipping." }) : [
     tx({ id: "Halo Bayhaqie Bumbu, saya mau tanya harga dan ongkir:", en: "Hello Bayhaqie Bumbu, I’d like a price and shipping quote for:" }),
-    ...rows.filter((r) => r.qty > 0).map((r) => dryById(r.id) ? `- ${tx(item(r.id).name)}, ${r.kg ? `${kgText(r.qty * r.kg)} kg` : r.qty}` : `- ${tx(item(r.id).name)} × ${r.qty}`),
-    `${tx({ id: "Tujuan", en: "Destination" })}: ${city.trim() || area}${scope === "world" && city.trim() ? `, ${area}` : ""}`,
+    ...rows.filter((r) => r.qty > 0).map((r) => dryById(r.id) ? `- ${tx(item(r.id).name)}${r.kg ? `, ${kgText(r.qty * r.kg)} kg` : ""}` : `- ${tx(item(r.id).name)} × ${r.qty}`),
+    `${tx({ id: "Tujuan", en: "Destination" })}: ${city.trim() || area}${scope === "world" && !other && city.trim() ? `, ${area}` : ""}`,
     ...(scope === "id" && city.trim() && !exact ? [`${tx({ id: "Daerah untuk perkiraan", en: "Area used for the estimate" })}: ${area}`] : []),
-    ...(kg > 0 ? [`${tx({ id: "Perkiraan berat", en: "Estimated weight" })}: ${kgText(res.kg)} kg${guessed ? tx({ id: " (sebagian berat anggapan)", en: " (some weights assumed)" }) : ""}`] : []),
-    ...(rates.length ? rates.slice(0, 3).map((x) => `${x.name} ${x.service}: ${money(x.cost)}`) : !guess ? [] : res.quotes.map((x) => `${tx({ id: "Perkiraan ongkir", en: "Shipping estimate" })} ${tx(x.name)}: ${money(x.cost[0])} - ${money(x.cost[1])}`)),
+    ...(res.volumetric > kg ? [`${tx({ id: "Berat barang", en: "Goods weight" })}: ${kgText(kg)} kg`, tx({ id: `Kardus: ${cm.join(" × ")} cm, ditagih ${kgText(res.kg)} kg`, en: `Box: ${cm.join(" × ")} cm, billed as ${kgText(res.kg)} kg` })] : kg > 0 ? [`${tx({ id: "Perkiraan berat", en: "Estimated weight" })}: ${kgText(res.kg)} kg${guessed ? tx({ id: " (sebagian berat anggapan)", en: " (some weights assumed)" }) : ""}`] : []),
+    ...(rates.length ? rates.slice(0, 3).map((x) => `${x.name} ${x.service}: ${money(x.cost)}`) : !guess ? [] : res.quotes.map((x) => `${tx({ id: "Perkiraan ongkir", en: "Shipping estimate" })} ${tx(x.name)}: ${money(x.cost[0])}${x.cost[1] !== x.cost[0] ? ` - ${money(x.cost[1])}` : ""}`)),
   ].join("\n");
 
   return (
@@ -75,10 +76,11 @@ export default function Calculator({ start, picks, full = false }: { start?: str
           <label>{scope === "id" ? tx({ id: "Daerah tujuan", en: "Destination area" }) : tx({ id: "Negara tujuan", en: "Destination country" })}
             <select value={dest[scope]} onChange={(e) => { setDest((d) => ({ ...d, [scope]: e.target.value })); if (exact) clear(); }}>
               {list.map((x) => <option key={x.id} value={x.id}>{tx(x.name)}</option>)}
+              {scope === "world" && <option value="">{tx({ id: "Negara lain", en: "Another country" })}</option>}
             </select>
           </label>
           <label>{tx({ id: "Kota dan kode pos", en: "City and postcode" })}
-            <input value={city} onChange={(e) => setCity(e.target.value)} maxLength={120} autoComplete="off" placeholder={tx({ id: "Boleh dikosongkan", en: "Optional" })} />
+            <input value={city} onChange={(e) => setCity(e.target.value)} maxLength={120} autoComplete="off" placeholder={other ? tx({ id: "Kota dan negaranya", en: "City and country" }) : tx({ id: "Boleh dikosongkan", en: "Optional" })} />
           </label>
         </div>
         {cityOn && found.q === city && spot?.label !== city && found.list.length > 0 && <div className="spots" role="group" aria-label={tx({ id: "Pilih alamat", en: "Choose the place" })}>{found.list.map((x) => <button type="button" key={x.id} onClick={() => { setSpot(x); setCity(x.label); }}>{x.label}</button>)}</div>}
@@ -97,6 +99,7 @@ export default function Calculator({ start, picks, full = false }: { start?: str
           ))}
           {free.length > 0 && <button type="button" className="add" onClick={() => setRows((a) => [...a, { id: free[0].id, qty: 1, kg: kgOf(free[0].id), n: Math.max(...a.map((x) => x.n)) + 1 }])}>{tx({ id: "+ Tambah produk", en: "+ Add product" })}</button>}
           {guessed && <p className="hint">{tx({ id: "Sebagian kemasan tidak mencantumkan berat, jadi kami pakai 0,5 kg. Ubah bila Anda tahu beratnya.", en: "Some packs don’t print a weight, so we assume 0.5 kg. Change it if you know better." })}</p>}
+          {bare && <p className="hint">{tx({ id: "Produk yang beratnya kosong belum ikut dihitung.", en: "Products with no weight aren’t counted yet." })}</p>}
         </fieldset>
         {full && (
           <fieldset>

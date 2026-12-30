@@ -39,6 +39,22 @@ test("berat desimal kecil dan daftar rempah terbawa ke ongkir", async ({ page })
   await open(page, "/rempah"); await page.locator(".tile").nth(3).click(); await page.locator(".pick-list input").fill(""); await page.locator(".pick-list input").pressSequentially("0,05"); await expect(page.locator(".pick-list input")).toHaveValue("0,05"); expect(await text(page, ".pick-list .wa")).toContain("0,05 kg");
   await page.getByRole("link", { name: "Cek ongkir daftar ini" }).click(); await expect(page.locator(".row select")).toHaveValue("kayu-manis"); await expect(page.getByLabel("Kg per pak")).toHaveValue("0.05");
 });
+test("daftar rempah dan formulir grosir tetap ada setelah pindah halaman", async ({ page }) => {
+  await open(page, "/rempah"); await page.locator(".tile").nth(3).click(); await page.locator(".pick-list input").fill("0.125"); expect(await text(page, ".pick-list .wa")).toContain("0,125 kg");
+  await page.locator(".tile").nth(4).click(); await page.locator(".pick-list input").nth(1).fill(""); await page.getByRole("link", { name: "Cek ongkir daftar ini" }).click(); await expect(page.locator(".row select")).toHaveCount(2);
+  await expect(page.locator(".calc .hint").filter({ hasText: "beratnya kosong" })).toBeVisible(); expect(await text(page, ".slip .wa")).not.toMatch(/, 1( kg)?\n/); await page.goBack(); await expect(page.locator(".pick-list input")).toHaveCount(2);
+  await page.locator(".foot-links").getByRole("link", { name: "Grosir" }).click(); await page.getByLabel("Kota dan negara").fill("Doha"); await page.locator(".foot-links").getByRole("link", { name: "Kontak" }).click(); await page.waitForURL("**/kontak"); await page.goBack(); await expect(page.getByLabel("Kota dan negara")).toHaveValue("Doha");
+});
+test("negara di luar daftar dan ukuran kardus tertulis benar di pesan", async ({ page }) => {
+  await open(page, "/ongkir"); for (const [n, v] of [["Panjang", "60"], ["Lebar", "40"], ["Tinggi", "40"]]) await page.getByLabel(n).fill(v); expect(await text(page, ".slip .wa")).toMatch(/Berat barang: [\d,]+ kg\nKardus: 60 × 40 × 40 cm, ditagih 20 kg/);
+  await page.getByRole("button", { name: "Luar negeri" }).click(); await page.locator(".two select").selectOption(""); await page.getByLabel("Kota dan kode pos").fill("Doha, Qatar"); await expect(page.locator(".slip .ask")).toContainText("belum ada di daftar"); await expect(page.locator(".quote")).toHaveCount(0);
+  const t = await text(page, ".slip .wa"); expect(t).toContain("Tujuan: Doha, Qatar\n"); expect(t).not.toContain("Malaysia");
+});
+test("tawaran bahasa tidak menutupi tombol utama di ponsel, dan Escape mengembalikan fokus ke tombol menu", async ({ browser }) => {
+  const c = await browser.newContext({ locale: "en-GB", viewport: { width: 360, height: 640 } }), p = await c.newPage(); await open(p, "/"); await expect(p.locator(".offer")).toBeVisible(); const o = (await p.locator(".offer").boundingBox())!;
+  for (const b of await p.locator(".hero .cta a").all()) { const x = (await b.boundingBox())!; expect(o.y + o.height <= x.y || o.y >= x.y + x.height).toBe(true); }
+  await p.locator(".burger").click(); await p.locator(".sheet a").first().focus(); await p.keyboard.press("Escape"); await expect(p.locator(".burger")).toBeFocused(); await c.close();
+});
 test("menu ponsel tertutup saat kembali ke halaman sebelumnya", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 }); await open(page, "/kontak"); await page.getByRole("link", { name: "Cek ongkir dulu" }).click(); await page.waitForURL("**/ongkir"); await page.locator(".burger").click(); await expect(page.locator(".sheet")).toBeVisible();
   await page.goBack(); await expect(page.locator(".sheet")).toHaveCount(0); await page.goForward(); await page.waitForURL("**/ongkir"); await expect(page.locator(".page-ship")).toBeVisible(); await expect(page.locator(".sheet")).toHaveCount(0); expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");

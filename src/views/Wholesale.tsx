@@ -3,6 +3,7 @@ import { useState } from "react";
 import { products, wa, waPhoto } from "@/lib/data";
 import { DRY } from "@/lib/dry";
 import { useLang, type Bi } from "@/lib/i18n";
+import { useKept } from "@/lib/kept";
 const TYPES: Bi[] = [{ id: "Warung atau toko", en: "Shop or grocer" }, { id: "Restoran atau katering", en: "Restaurant or caterer" }, { id: "Importir atau distributor", en: "Importer or distributor" }, { id: "Dapur rumah", en: "Home kitchen" }];
 const PATH: { h: Bi; p: Bi }[] = [
   { h: { id: "Kirim permintaan", en: "Send your request" }, p: { id: "Produk, jumlah, dan kota tujuan.", en: "Products, quantity and destination." } },
@@ -11,7 +12,7 @@ const PATH: { h: Bi; p: Bi }[] = [
 ];
 export default function Wholesale() {
   const { tx } = useLang();
-  const [f, setF] = useState({ type: 0, place: "", pick: [] as string[], qty: "", resale: false });
+  const [f, setF] = useKept("grosir", { type: 0, place: "", pick: [] as string[], qty: "", resale: false });
   const [tab, setTab] = useState(0);
   const tabs = [{ name: tx({ id: "Produk kemasan", en: "Packed products" }), list: products.map((p) => ({ id: p.id, name: p.name })) }, { name: tx({ id: "Rempah kering", en: "Dry spices" }), list: DRY.map((d) => ({ id: d.id, name: tx(d.name) })) }];
   const flip = (id: string) => setF((s) => ({ ...s, pick: s.pick.includes(id) ? s.pick.filter((x) => x !== id) : [...s.pick, id] }));

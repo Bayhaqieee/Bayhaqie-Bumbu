@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SHOPEE, wa, WA_SHOW } from "@/lib/data";
 import { MARK_B, MARK_LEAF } from "@/lib/logo";
 import { keepIndonesian, useLang, useOffer } from "@/lib/i18n";
@@ -23,10 +23,11 @@ export default function Shell({ children }: { children: ReactNode }) {
   const path = usePathname(), offer = useOffer();
   // menu dicatat per halaman, jadi tombol Kembali di peramban ikut menutupnya
   const [at, setAt] = useState<string | null>(null), open = at === path, close = () => setAt(null);
+  const burger = useRef<HTMLButtonElement>(null);
   if (at !== null && at !== path) setAt(null); // pindah halaman lewat jalan apa pun; tanpa ini menu terbuka sendiri saat kembali ke halaman itu
   useEffect(() => {
     if (!open) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setAt(null); }, wide = matchMedia("(min-width:1121px)"), grow = () => setAt(null);
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setAt(null); burger.current?.focus(); } }, wide = matchMedia("(min-width:1121px)"), grow = () => setAt(null);
     document.documentElement.style.overflow = "hidden"; window.addEventListener("keydown", esc); wide.addEventListener("change", grow);
     return () => { document.documentElement.style.overflow = ""; window.removeEventListener("keydown", esc); wide.removeEventListener("change", grow); };
   }, [open]);
@@ -42,7 +43,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         </Link>
         <nav className="links" aria-label={tx({ id: "Menu utama", en: "Main menu" })}>{nav}</nav>
         <button className="lang" onClick={toggle} aria-label={tx({ id: "Switch to English", en: "Ganti ke Bahasa Indonesia" })}><span className={lang === "id" ? "on" : ""}>ID</span><span className={lang === "en" ? "on" : ""}>EN</span></button>
-        <button className="burger" aria-expanded={open} aria-controls="menu" onClick={() => setAt(open ? null : path)}>{open ? tx({ id: "Tutup", en: "Close" }) : "Menu"}</button>
+        <button className="burger" ref={burger} aria-expanded={open} aria-controls="menu" onClick={() => setAt(open ? null : path)}>{open ? tx({ id: "Tutup", en: "Close" }) : "Menu"}</button>
       </header>
       {open && <nav id="menu" className="sheet" aria-label={tx({ id: "Menu utama", en: "Main menu" })}>{nav}</nav>}
       <main id="isi" inert={open}>{children}</main>

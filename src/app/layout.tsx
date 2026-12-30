@@ -20,7 +20,7 @@ export const viewport: Viewport = { themeColor: "#100e0d" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={body.variable} suppressHydrationWarning>
+    <html lang="id" data-scroll-behavior="smooth" className={body.variable} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem("bumbu-opened")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.opened="1"}catch(e){document.documentElement.dataset.opened="1"}setTimeout(function(){var d=document.documentElement.dataset;if(!d.playing&&document.querySelector(".hero"))d.opened="1"},4000)` }} />
         <noscript><style>{`.bar,.hero-say{visibility:visible!important;opacity:1!important;pointer-events:auto!important}.skip,.lock-hit,.replay{display:none!important}.pack,.roar{height:auto!important}.pack-pin{position:static!important;height:auto!important}.pack-steps{height:auto!important}.pack-steps p{position:static!important;opacity:1!important;transform:none!important}`}</style></noscript>
