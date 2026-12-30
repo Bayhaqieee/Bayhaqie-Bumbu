@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { jakartaDay, metricOk, ranges, repeatBuyers, stockLeft, sum, topProducts, type Order, type Product } from "@/lib/dash";
 import { sampleData } from "@/lib/sample";
+import { ownerEnv } from "@/lib/server/env";
 import { checkToken, makeToken } from "@/lib/server/session";
 import { estimate } from "@/lib/shipping";
 import { products } from "@/lib/data";
@@ -34,10 +35,15 @@ describe("hitungan dasbor", () => {
 });
 
 describe("sesi pemilik", () => {
-  const env = { password: "kata-sandi-panjang", secret: "s".repeat(32) };
+  it("menerima beberapa kata sandi, mengabaikan yang terlalu pendek", () => {
+    vi.stubEnv("SESSION_SECRET", "s".repeat(32)); vi.stubEnv("DASHBOARD_PASSWORD", ""); vi.stubEnv("DASHBOARD_PASSWORD_1", "sebelas-huf"); vi.stubEnv("DASHBOARD_PASSWORD_2", ""); vi.stubEnv("DASHBOARD_PASSWORD_3", "");
+    expect(ownerEnv()).toBeNull(); vi.stubEnv("DASHBOARD_PASSWORD_2", "kata-sandi-dua"); vi.stubEnv("DASHBOARD_PASSWORD_3", "kata-sandi-tiga");
+    expect(ownerEnv()?.passwords).toEqual(["kata-sandi-dua", "kata-sandi-tiga"]); vi.unstubAllEnvs();
+  });
+  const env = { passwords: ["kata-sandi-panjang", "kata-sandi-kedua"], secret: "s".repeat(32) };
   it("menerima token sah dan menolak yang diubah, kedaluwarsa, atau memakai sandi lama", () => {
     const t = makeToken(env, 2000);
-    expect(checkToken(env, t, 1000)).toBe(true); expect(checkToken(env, t, 3000)).toBe(false); expect(checkToken(env, t.replace("2000", "9000"), 1000)).toBe(false); expect(checkToken({ ...env, password: "sandi-yang-baru" }, t, 1000)).toBe(false); expect(checkToken(env, "", 0)).toBe(false);
+    expect(checkToken(env, t, 1000)).toBe(true); expect(checkToken(env, t, 3000)).toBe(false); expect(checkToken(env, t.replace("2000", "9000"), 1000)).toBe(false); expect(checkToken({ ...env, passwords: ["kata-sandi-panjang", "sandi-yang-baru"] }, t, 1000)).toBe(false); expect(checkToken(env, "", 0)).toBe(false);
   });
 });
 

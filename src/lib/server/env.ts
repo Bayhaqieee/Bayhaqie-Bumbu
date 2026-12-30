@@ -15,14 +15,14 @@ export const shopeeEnv = () => {
 export type ShopeeEnv = NonNullable<ReturnType<typeof shopeeEnv>>;
 
 export const dbEnv = () => {
-  const url = get("SUPABASE_URL").replace(/\/+$/, ""), key = get("SUPABASE_SERVICE_ROLE_KEY");
+  const url = get("SUPABASE_URL").replace(/\/+$/, ""), key = get("SUPABASE_SECRET_KEY") || get("SUPABASE_SERVICE_ROLE_KEY"); // nama baru, lalu nama lama
   return url && key ? { url, key } : null;
 };
 
-/** Kata sandi pendek dan rahasia sesi pendek dianggap belum diatur, supaya dasbor tidak terbuka karena salah isi. */
+/** Boleh sampai tiga kata sandi. Kata sandi pendek dan rahasia sesi pendek dianggap belum diatur, supaya dasbor tidak terbuka karena salah isi. */
 export const ownerEnv = () => {
-  const password = get("DASHBOARD_PASSWORD"), secret = get("SESSION_SECRET");
-  return password.length >= 12 && secret.length >= 32 ? { password, secret } : null;
+  const all = ["", "_1", "_2", "_3"].map((n) => get(`DASHBOARD_PASSWORD${n}`)), passwords = all.filter((p) => p.length >= 12), secret = get("SESSION_SECRET");
+  return passwords.length && secret.length >= 32 ? { passwords, secret } : null;
 };
 
 export const siteUrl = () => get("SITE_URL").replace(/\/+$/, "") || "http://localhost:3000";

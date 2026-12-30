@@ -9,11 +9,11 @@ Put local values in `.env.local`. On Vercel, add them under **Project > Settings
 | Variable | Value |
 |---|---|
 | `SITE_URL` | The site address without a trailing slash, for example `https://bayhaqie-bumbu.vercel.app` |
-| `DASHBOARD_PASSWORD` | At least 12 characters |
+| `DASHBOARD_PASSWORD_1`, `_2`, `_3` | One to three passwords, each at least 12 characters. Any of them opens the dashboard. Shorter ones are ignored |
 | `SESSION_SECRET` | At least 32 random characters |
 | `CRON_SECRET` | Random text. Vercel sends it with the daily sync |
 
-Shorter passwords or secrets count as not set, and the dashboard stays on sample data. Changing the password signs everyone out.
+If no password is long enough, or the secret is too short, the dashboard stays on sample data. Changing any password signs everyone out.
 
 To make a random value: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 
@@ -21,15 +21,15 @@ To make a random value: `node -e "console.log(require('crypto').randomBytes(32).
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor**, paste [`supabase/schema.sql`](../supabase/schema.sql) and run it once.
-3. Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from the project's API settings.
+3. Set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (`sb_secret_...`) from the project's settings. The older `SUPABASE_SERVICE_ROLE_KEY` also works. The publishable key is not used.
 
-The service role key can read and write everything, so it is only used on the server.
+The secret key can read and write everything, so it is only used on the server.
 
 ## 3. Shopee
 
 1. At [open.shopee.com](https://open.shopee.com), open the app and copy its Partner ID and Partner Key.
 2. Add the site's domain to the app's redirect URLs.
-3. Set `SHOPEE_PARTNER_ID`, `SHOPEE_PARTNER_KEY` and `SHOPEE_SHOP_ID`. Use `SHOPEE_ENV=sandbox` for a test app.
+3. Set `SHOPEE_PARTNER_ID`, `SHOPEE_PARTNER_KEY` and `SHOPEE_SHOP_ID`. Use `SHOPEE_ENV=sandbox` for a test app. The Shop ID is the first number in any product link of the shop: `...-i.SHOPID.ITEMID`.
 4. Optional: `SHOPEE_SYNC_FROM=2025-01-01` sets how far back order history goes. The default is 1 January last year.
 5. Open `/dasbor`, sign in, choose **Sambungkan Shopee** and approve with the seller account.
 6. Choose **Perbarui data**. The first run reads the history in steps. If it stops, press it again and it continues where it left off.

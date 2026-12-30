@@ -7,11 +7,11 @@ const COOKIE = "bumbu-pemilik", DAYS = 14;
 const mac = (secret: string, text: string) => createHmac("sha256", secret).update(text).digest("hex");
 export const same = (a: string, b: string) => timingSafeEqual(createHmac("sha256", "banding").update(a).digest(), createHmac("sha256", "banding").update(b).digest());
 
-/** Tanda tangan ikut memakai kata sandi, jadi mengganti kata sandi langsung mengeluarkan semua sesi lama. */
-export const makeToken = (env: { password: string; secret: string }, until: number) => `${until}.${mac(env.secret, `${until}.${env.password}`)}`;
-export const checkToken = (env: { password: string; secret: string }, token: string, now = Date.now()) => {
+/** Tanda tangan ikut memakai kata sandi, jadi mengganti salah satu kata sandi langsung mengeluarkan semua sesi lama. */
+export const makeToken = (env: { passwords: string[]; secret: string }, until: number) => `${until}.${mac(env.secret, `${until}.${env.passwords.join("\n")}`)}`;
+export const checkToken = (env: { passwords: string[]; secret: string }, token: string, now = Date.now()) => {
   const [until, sig] = token.split(".");
-  return !!sig && Number(until) > now && same(sig, mac(env.secret, `${until}.${env.password}`));
+  return !!sig && Number(until) > now && same(sig, mac(env.secret, `${until}.${env.passwords.join("\n")}`));
 };
 
 export async function isOwner() {
