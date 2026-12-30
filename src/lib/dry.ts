@@ -27,7 +27,7 @@ export const DRY: Dry[] = [
   d("kunyit", "Kunyit kering", "Dried turmeric", "rimpang", "Warna kuning gulai dan soto", "The gold in gulai and soto", "band", "#ffb3d6", "#6a1fb0"),
   d("daun-salam", "Daun salam kering", "Dried Indonesian bay leaf", "daun", "Nasi, sayur, dan rendang", "Rice, vegetables and rendang", "giant", "#ff7443", "#fff0c9"),
   d("kemiri", "Kemiri", "Candlenut", "biji", "Mengentalkan gulai dan opor", "Thickens gulai and opor", "rows", "#7fa6ff", "#fff3cf"),
-  d("lada-putih", "Lada putih", "White pepper", "biji", "Sop, soto, dan tumisan", "Soups, soto and stir-fries", "giant", "#e4371f", "#ffd34d"),
+  d("lada-putih", "Lada putih", "White pepper", "biji", "Sop, soto, dan tumisan", "Soups, soto and stir-fries", "giant", "#ee4c34", "#ffd34d"),
   d("adas-manis", "Adas manis", "Fennel seed", "biji", "Wangi khas gulai dan kari", "The sweet note in gulai and curry", "band", "#bba8ff", "#17100e"),
   d("jahe", "Jahe kering", "Dried ginger", "rimpang", "Wedang, gulai, dan bumbu halus", "Hot drinks, gulai and spice pastes", "burst", "#5cd6c4", "#0b4a5c"),
   d("cabai-jawa", "Cabai jawa", "Javanese long pepper", "buah", "Pedas hangat untuk rendang dan jamu", "Warm heat for rendang and jamu", "rows", "#ffdcab", "#e4371f"),

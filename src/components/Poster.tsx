@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 import gsap from "gsap";
 import type { Dry } from "@/lib/dry";
 import { rig, spiceBox } from "@/lib/spice";
@@ -60,8 +60,11 @@ export default function Poster({ s, big = false, still = false }: { s: Dry; big?
   const box = useRef<HTMLDivElement>(null);
   const { tx } = useLang();
   const name = tx(s.name), word = name.toUpperCase(), parts = lines(word), long = Math.max(...parts.map((p) => p.length));
+  // poster yang sedang ditinggalkan diam saja, tetapi harus sudah tergambar sebelum layar dicat
+  useLayoutEffect(() => { if (still) for (const e of box.current!.querySelectorAll<SVGElement>("[data-n]")) rig(e, s.id, Number(e.dataset.n) as 0 | 1 | 2)(0.5); }, [s, still]);
   useEffect(() => {
-    const el = box.current!, calm = still || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) return;
+    const el = box.current!, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let a: ReturnType<typeof build> | undefined;
     const k = { v: 0 }, m = { v: 0 }; let on = false, turn = s.id.length, poses: { n: number; set: (v: number) => void }[] | undefined;
     // di ubin kecil bentuk dihitung bergiliran, satu gambar per langkah, supaya ponsel sederhana tetap lancar

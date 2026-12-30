@@ -18,15 +18,17 @@ export default function Hero() {
   const skip = useRef<() => void>(() => {}), tap = useRef<() => void>(() => {});
   const { tx, lang } = useLang();
 
-  const play = useCallback((intro: boolean) => {
+  const play = useCallback((wanted: boolean) => {
     const el = sec.current!, s = svg.current!, html = document.documentElement;
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, intro = wanted && !calm;
+    if (intro) html.dataset.playing = "1"; // memberi tahu pengaman di layout bahwa pembuka memang sedang berjalan
     s.innerHTML = `<defs>${DEFS}</defs><g class="sp">${AROUND.map(() => `<g class="bit"><g class="in"></g></g>`).join("")}</g><g class="mv"><g class="fl"><g class="lk"></g></g></g>`;
     const mv = s.querySelector(".mv")!, fl = s.querySelector(".fl")!, lk = s.querySelector(".lk")!, bits = [...s.querySelectorAll(".bit")], ins = [...s.querySelectorAll(".in")];
     const poses = ins.map((e, i) => rig(e, AROUND[i][0], 1));
     const st: LockState = intro ? { grow: 0, gap: 0.55, spin: -230, lift: 0 } : { ...OPEN };
     const cam = { t: intro ? 0 : 1, k: intro ? 0.86 : 1, x: 0, y: 0, r: 0, o: intro ? 0 : 1, b: intro ? 0 : 1 };
-    const paint = () => { lk.innerHTML = drawLock(st); };
+    let last = "";
+    const paint = () => { const key = `${st.grow},${st.gap},${st.spin},${st.lift}`; if (key !== last) { last = key; lk.innerHTML = drawLock(st); } };
     const place = () => {
       const W = el.clientWidth, H = el.clientHeight, wide = W > 900, mix = (a: number, b: number) => a + (b - a) * cam.t;
       s.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -37,11 +39,12 @@ export default function Hero() {
     };
     paint(); place();
     const done = () => { try { sessionStorage.setItem("bumbu-opened", "1"); } catch { /* abaikan */ } html.dataset.opened = "1"; };
+    const loops: gsap.core.Tween[] = [];
 
     const ctx = gsap.context(() => {
       if (calm) { done(); return; }
-      gsap.to(fl, { y: -9, rotation: 1.2, svgOrigin: "0 0", duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
-      ins.forEach((n, i) => { const o = { v: 0 }; gsap.to(o, { v: 1, duration: 1.7 + i * 0.25, ease: "sine.inOut", yoyo: true, repeat: -1, onUpdate: () => poses[i](o.v) }); gsap.to(n, { rotation: i % 2 ? 16 : -16, y: i % 2 ? 12 : -12, svgOrigin: "0 0", duration: 2.4 + i * 0.35, ease: "sine.inOut", yoyo: true, repeat: -1 }); });
+      loops.push(gsap.to(fl, { y: -9, rotation: 1.2, svgOrigin: "0 0", duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1 }));
+      ins.forEach((n, i) => { const o = { v: 0 }; loops.push(gsap.to(o, { v: 1, duration: 1.7 + i * 0.25, ease: "sine.inOut", yoyo: true, repeat: -1, onUpdate: () => poses[i](o.v) }), gsap.to(n, { rotation: i % 2 ? 16 : -16, y: i % 2 ? 12 : -12, svgOrigin: "0 0", duration: 2.4 + i * 0.35, ease: "sine.inOut", yoyo: true, repeat: -1 })); });
       if (!intro) { done(); return; }
       const split = SplitText.create(el.querySelector("h1")!, { type: "words,chars", mask: "words", aria: "auto" });
       const tl = gsap.timeline({ onUpdate: () => { paint(); place(); }, onComplete: () => { split.revert(); done(); } });
@@ -71,14 +74,17 @@ export default function Hero() {
         .to(st, { lift: 1, duration: 0.42, ease: "back.out(2.4)" }, 1.02).to(cam, { y: 9, r: -2, duration: 0.09 }, 1.02).to(cam, { y: 0, r: 0, duration: 0.6, ease: "elastic.out(1,.4)" }, 1.12); });
     };
     const ro = new ResizeObserver(place); ro.observe(el);
-    return () => { ro.disconnect(); ctx.revert(); };
+    // tidak ada yang bergerak selama gambar utamanya di luar layar
+    const io = new IntersectionObserver(([e]) => loops.forEach((t) => (e.isIntersecting ? t.play() : t.pause()))); io.observe(el);
+    return () => { ro.disconnect(); io.disconnect(); ctx.revert(); delete html.dataset.playing; };
   }, []);
 
   useEffect(() => {
     let stop = play(!document.documentElement.dataset.opened);
     const again = () => { stop(); delete document.documentElement.dataset.opened; stop = play(true); };
-    window.addEventListener("bumbu:opening", again);
-    return () => { window.removeEventListener("bumbu:opening", again); stop(); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.documentElement.dataset.opened) skip.current(); };
+    window.addEventListener("bumbu:opening", again); window.addEventListener("keydown", esc);
+    return () => { window.removeEventListener("keydown", esc); window.removeEventListener("bumbu:opening", again); stop(); };
   }, [play]);
 
   return (
