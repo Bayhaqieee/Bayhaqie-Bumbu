@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { jakartaDay, metricOk, ranges, repeatBuyers, stockLeft, sum, topProducts, type Order, type Product } from "@/lib/dash";
+import { jakartaDay, metricName, metricOk, ranges, repeatBuyers, stockLeft, sum, topProducts, type Order, type Product } from "@/lib/dash";
 import { sampleData } from "@/lib/sample";
 import { ownerEnv } from "@/lib/server/env";
 import { checkToken, makeToken } from "@/lib/server/session";
@@ -33,6 +33,7 @@ describe("hitungan dasbor", () => {
     expect(repeatBuyers(o, o.slice(0, 2), "2026-12-01")).toEqual({ count: 2, back: 1 }); expect(topProducts(o)[0]).toMatchObject({ qty: 32, rev: 320000 });
   });
   it("menilai target kesehatan toko", () => { expect(metricOk({ name: "", value: 5, unit: 2, target: 10, sign: "<" })).toBe(true); expect(metricOk({ name: "", value: 60, unit: 2, target: 70, sign: ">=" })).toBe(false); expect(metricOk({ name: "", value: 1, unit: 1 })).toBeNull(); });
+  it("menerjemahkan nama kesehatan toko dari Shopee", () => { expect(metricName("late_shipment_rate")).toBe("Terlambat kirim"); expect(metricName("Non-Fulfilment Rate")).toBe("Pesanan tidak terpenuhi"); expect(metricName("ukuran_baru")).toBe("ukuran baru"); });
   it("data contoh stabil", () => { const a = sampleData("2026-12-30"); expect(a).toEqual(sampleData("2026-12-30")); expect(a.sample).toBe(true); expect(a.orders.length).toBeGreaterThan(1000); });
 });
 

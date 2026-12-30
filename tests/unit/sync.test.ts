@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/server/db";
-import { accessToken, authUrl, connectShop, shopCall } from "@/lib/server/shopee";
+import { accessToken, authUrl, connectShop, needsOwner, shopCall, ShopeeError } from "@/lib/server/shopee";
 import { sync } from "@/lib/server/sync";
 import { missingEnv, shopeeEnv, shopIdOf } from "@/lib/server/env";
 import { allow } from "@/lib/server/limit";
@@ -42,7 +42,7 @@ describe("sinkronisasi", () => {
     expect((await run()).done).toBe(true); const t = world.tables;
     expect(t.shopee_order).toHaveLength(120); expect(t.shopee_order.filter((o: { income: unknown }) => o.income)).toHaveLength(117);
     expect(t.shopee_product.find((p: { item_id: number }) => p.item_id === 12)).toMatchObject({ price: 12000, stock: 10 });
-    expect(t.shopee_return).toHaveLength(1); expect(t.shopee_state[0]).toMatchObject({ shop_name: "Duta Tiruan", health: { rating: 3, metrics: [{ name: "Late Shipment Rate" }] } });
+    expect(t.shopee_return).toHaveLength(1); expect(t.shopee_state[0]).toMatchObject({ shop_name: "Duta Tiruan", health: { rating: 3, metrics: [{ name: "late_shipment_rate" }] } });
   });
   it("tidak menyimpan identitas pembeli", async () => {
     await run(); const text = JSON.stringify(world.tables.shopee_order);
@@ -65,8 +65,20 @@ describe("sinkronisasi", () => {
     await run(); old.status = "REFUND_PAID"; await sync(env(), db, shopCall(env(), db), 40_000, NOW + 60);
     expect(world.tables.shopee_return.find((x: { return_sn: string }) => x.return_sn === "RT0")).toMatchObject({ status: "REFUND_PAID" });
   });
+  it("izin yang kurang untuk satu API tidak dianggap izin toko habis", async () => {
+    await run(); const renewals = () => world.log.filter((x: string) => x.endsWith("access_token/get")).length, before = renewals();
+    world.deny = "get_escrow_detail_batch"; world.tables.shopee_order.forEach((o: { income: unknown; income_checked_at: unknown }) => { o.income = null; o.income_checked_at = null; });
+    expect((await run()).done).toBe(true); expect(renewals()).toBe(before);
+    world.deny = "get_item_list"; const e = await run().catch((x) => x); expect(needsOwner(e)).toBe(false); expect(needsOwner(new ShopeeError("shop_access_expired", ""))).toBe(true); expect(needsOwner(new ShopeeError("error_auth", "Invalid refresh_token"))).toBe(true);
+  });
+  it("membaca pengembalian bila halaman pertamanya 1", async () => { world.pageOne = true; await run(); expect(world.tables.shopee_return).toHaveLength(1); });
+  it("mengejar pengembalian setelah sinkronisasi lama berhenti", async () => {
+    await run(); world.returns = [{ return_sn: "RT9", order_sn: "SN40", create_time: NOW - 100 * 86400, refund_amount: 1, status: "REFUND_PAID", reason: "" }]; Object.assign(world.tables.shopee_state[0], { update_to: NOW - 130 * 86400 });
+    await run(); expect(world.tables.shopee_return.map((x: { return_sn: string }) => x.return_sn)).toContain("RT9");
+  });
   it("menerima nomor toko dari potongan tautan produk", () => {
     expect(shopIdOf("123456789")).toBe(123456789); expect(shopIdOf("-i.123456789.98765432101")).toBe(123456789); expect(shopIdOf("duta_5910")).toBe(0);
+    process.env.SHOPEE_ENV = "sandbox"; expect(missingEnv()).toEqual(["SHOPEE_TEST_SHOP_ID"]); process.env.SHOPEE_TEST_SHOP_ID = "42"; expect(shopeeEnv()).toMatchObject({ shopId: 42, host: expect.stringContaining("sandbox") }); delete process.env.SHOPEE_ENV; expect(shopeeEnv()).toMatchObject({ shopId: KEYS.shopId });
     process.env.SHOPEE_PARTNER_KEY = ""; expect(missingEnv()).toEqual(["SHOPEE_PARTNER_KEY"]);
   });
   it("membatasi percobaan berulang", () => { const n = Array.from({ length: 7 }, () => allow("uji", 5, 1000, 0)); expect(n.filter(Boolean)).toHaveLength(5); expect(allow("uji", 5, 1000, 2000)).toBe(true); });

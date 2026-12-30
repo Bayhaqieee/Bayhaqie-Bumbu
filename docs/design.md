@@ -1,6 +1,6 @@
 # Design
 
-Near-black background, cream text, and one bright colour per product or spice. Host Grotesk is used throughout, with Bevan on the drawn product labels. Everything is flat 2D.
+Near-black background, cream text, and one bright colour per product or spice. Host Grotesk is used throughout, including the drawn product labels. Everything is flat 2D.
 
 ## Rules
 

@@ -32,7 +32,7 @@ test("tarif kurir langsung menggantikan perkiraan", async ({ page }) => {
 });
 test("tujuan yang salah tidak pernah memakai perkiraan daerah lain", async ({ page }) => {
   await page.route("**/api/ongkir/tujuan*", (r) => r.fulfill({ json: { on: true, places: [{ id: 5, label: "MEDAN KOTA, MEDAN, SUMATERA UTARA, 20211" }] } })); await page.route("**/api/ongkir/harga*", (r) => r.fulfill({ json: { rates: [], error: true } }));
-  await open(page, "/ongkir"); await page.getByLabel("Kota dan kode pos").fill("medan"); await page.locator(".spots button").click(); await expect(page.locator(".slip .ask")).toContainText("belum tersedia"); await expect(page.locator(".quote")).toHaveCount(0);
+  await open(page, "/ongkir"); await page.getByLabel("Kota dan kode pos").fill("medan"); await page.locator(".spots button").click(); await expect(page.locator(".slip .ask")).toContainText("belum bisa dicek"); await expect(page.locator(".quote")).toHaveCount(0);
   await page.getByRole("button", { name: "Luar negeri" }).click(); expect(await text(page, ".slip .wa")).toContain("Tujuan: Malaysia"); expect(await text(page, ".slip .wa")).not.toContain("MEDAN");
 });
 test("berat desimal kecil dan daftar rempah terbawa ke ongkir", async ({ page }) => {
@@ -41,12 +41,13 @@ test("berat desimal kecil dan daftar rempah terbawa ke ongkir", async ({ page })
 });
 test("menu ponsel tertutup saat kembali ke halaman sebelumnya", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 }); await open(page, "/kontak"); await page.getByRole("link", { name: "Cek ongkir dulu" }).click(); await page.waitForURL("**/ongkir"); await page.locator(".burger").click(); await expect(page.locator(".sheet")).toBeVisible();
-  await page.goBack(); await expect(page.locator(".sheet")).toHaveCount(0); expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+  await page.goBack(); await expect(page.locator(".sheet")).toHaveCount(0); await page.goForward(); await page.waitForURL("**/ongkir"); await expect(page.locator(".page-ship")).toBeVisible(); await expect(page.locator(".sheet")).toHaveCount(0); expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
 });
 test("pengunjung luar ditawari bahasa Inggris dan tautan lang=en langsung berbahasa Inggris", async ({ browser }) => {
   const c = await browser.newContext({ locale: "en-GB" }), p = await c.newPage(); await open(p, "/kontak"); await p.getByRole("button", { name: "View in English" }).click(); await expect(p.locator("h1")).toHaveText("Just ask us"); await expect(p.locator(".offer")).toHaveCount(0); await c.close();
-  const d = await browser.newContext({ locale: "id-ID" }), q = await d.newPage(); await open(q, "/rempah?lang=en"); await expect(q.locator("h1")).toHaveText("Dry spices"); await d.close();
+  const d = await browser.newContext({ locale: "id-ID" }), q = await d.newPage(); await open(q, "/rempah?lang=en"); await expect(q.locator("h1")).toHaveText("Dry spices"); await q.locator(".lang").click(); await expect(q.locator("h1")).toHaveText("Rempah kering"); await q.reload(); await expect(q.locator("h1")).toHaveText("Rempah kering"); await d.close();
 });
+test("pembuka tetap diputar untuk pengunjung yang datang dari halaman lain", async ({ page }) => { await page.goto(U + "/kontak"); await page.waitForTimeout(4600); await page.locator(".logo").first().click(); await expect(page.locator(".skip")).toBeVisible(); await page.keyboard.press("Escape"); await expect(page.locator("h1")).toBeVisible(); await expect(page.locator(".bar")).toBeVisible(); });
 test("tanpa JavaScript, menu dan judul tetap terlihat", async ({ browser }) => { const c = await browser.newContext({ javaScriptEnabled: false }), p = await c.newPage(); await p.goto(U); await expect(p.locator(".bar .logo")).toBeVisible(); await expect(p.locator("h1")).toBeVisible(); expect(await p.locator(".bar").evaluate((e) => getComputedStyle(e).opacity)).toBe("1"); await c.close(); });
 test("bahasa Inggris tersimpan", async ({ page }) => { await open(page, "/rempah"); await page.locator(".lang").click(); await expect(page.locator("h1")).toHaveText("Dry spices"); await page.goto(U + "/kontak"); await expect(page.locator("h1")).toHaveText("Just ask us"); });
 test("tanpa pengaturan, dasbor hanya berisi contoh", async ({ page }) => {
