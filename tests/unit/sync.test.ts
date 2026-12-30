@@ -29,6 +29,12 @@ describe("izin Shopee", () => {
     const got = await Promise.all([1, 2, 3].map(() => accessToken(env(), db)));
     expect(new Set(got).size).toBe(1); expect(world.log.filter((x: string) => x.endsWith("access_token/get")).length).toBe(1);
   });
+  it("melepas kunci token bila pembaruannya ditolak, dan mengulang penyimpanan yang gagal", async () => {
+    await connectShop(env(), db, "kode-sah"); const t = world.tables.shopee_token[0], good = world.refresh; t.expires_at = new Date(0).toISOString(); world.refresh = "dicabut";
+    for (let i = 0; i < 2; i++) expect(needsOwner(await accessToken(env(), db).catch((e) => e))).toBe(true);
+    world.refresh = good; let bad = 1; const flaky = { ...db, upsert: async (...a: Parameters<typeof db.upsert>) => { if (bad-- > 0) throw new Error("tersendat"); return db.upsert(...a); } };
+    expect(await accessToken(env(), flaky)).toBe(world.access); expect(world.tables.shopee_token[0].refresh_token).toBe(world.refresh);
+  });
   it("memperbarui token yang ditolak lalu mengulang panggilan", async () => {
     await connectShop(env(), db, "kode-sah"); world.access = "dicabut";
     expect(await shopCall(env(), db)("shop/get_shop_info")).toMatchObject({ shop_name: "Duta Tiruan" });
@@ -71,6 +77,9 @@ describe("sinkronisasi", () => {
     expect((await run()).done).toBe(true); expect(renewals()).toBe(before);
     world.deny = "get_item_list"; const e = await run().catch((x) => x); expect(needsOwner(e)).toBe(false); expect(needsOwner(new ShopeeError("shop_access_expired", ""))).toBe(true); expect(needsOwner(new ShopeeError("error_auth", "Invalid refresh_token"))).toBe(true);
   });
+  it.each(["get_return_list", "get_item_extra_info"])("tetap mengambil pesanan dan stok tanpa izin %s", async (api) => {
+    world.deny = api; expect((await run()).done).toBe(true); expect(world.tables.shopee_order).toHaveLength(120); expect(world.tables.shopee_product).toHaveLength(2);
+  });
   it("membaca pengembalian bila halaman pertamanya 1", async () => { world.pageOne = true; await run(); expect(world.tables.shopee_return).toHaveLength(1); });
   it("mengejar pengembalian setelah sinkronisasi lama berhenti", async () => {
     await run(); world.returns = [{ return_sn: "RT9", order_sn: "SN40", create_time: NOW - 100 * 86400, refund_amount: 1, status: "REFUND_PAID", reason: "" }]; Object.assign(world.tables.shopee_state[0], { update_to: NOW - 130 * 86400 });
@@ -79,6 +88,7 @@ describe("sinkronisasi", () => {
   it("menerima nomor toko dari potongan tautan produk", () => {
     expect(shopIdOf("123456789")).toBe(123456789); expect(shopIdOf("-i.123456789.98765432101")).toBe(123456789); expect(shopIdOf("duta_5910")).toBe(0);
     process.env.SHOPEE_ENV = "sandbox"; expect(missingEnv()).toEqual(["SHOPEE_TEST_SHOP_ID"]); process.env.SHOPEE_TEST_SHOP_ID = "42"; expect(shopeeEnv()).toMatchObject({ shopId: 42, host: expect.stringContaining("sandbox") }); delete process.env.SHOPEE_ENV; expect(shopeeEnv()).toMatchObject({ shopId: KEYS.shopId });
+    process.env.SHOPEE_ENV = "Sandbox"; expect(shopeeEnv()).toMatchObject({ shopId: 42 }); process.env.SHOPEE_ENV = "test"; expect(missingEnv()).toEqual(["SHOPEE_ENV"]); expect(shopeeEnv()).toBeNull(); delete process.env.SHOPEE_ENV;
     process.env.SHOPEE_PARTNER_KEY = ""; expect(missingEnv()).toEqual(["SHOPEE_PARTNER_KEY"]);
   });
   it("membatasi percobaan berulang", () => { const n = Array.from({ length: 7 }, () => allow("uji", 5, 1000, 0)); expect(n.filter(Boolean)).toHaveLength(5); expect(allow("uji", 5, 1000, 2000)).toBe(true); });

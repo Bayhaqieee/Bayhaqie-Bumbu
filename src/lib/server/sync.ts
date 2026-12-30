@@ -2,7 +2,7 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import type { ShopeeEnv } from "./env";
 import type { Db } from "./db";
-import { needsOwner, ShopeeError, type Call } from "./shopee";
+import { needsOwner, noAccess, ShopeeError, type Call } from "./shopee";
 import type { Health, Income } from "@/lib/dash";
 
 /*
@@ -66,7 +66,7 @@ async function products(env: ShopeeEnv, db: Db, call: Call) {
     const list = part.join(",");
     const [base, extra] = await Promise.all([
       call<{ item_list?: (Stock & { item_id: number; item_name?: string; item_sku?: string; has_model?: boolean })[] }>("product/get_item_base_info", { item_id_list: list }),
-      call<{ item_list?: { item_id: number; sale?: number; views?: number; likes?: number; rating_star?: number; comment_count?: number }[] }>("product/get_item_extra_info", { item_id_list: list }),
+      call<{ item_list?: { item_id: number; sale?: number; views?: number; likes?: number; rating_star?: number; comment_count?: number }[] }>("product/get_item_extra_info", { item_id_list: list }).catch((e) => { if (!noAccess(e)) throw e; console.error(e); return { item_list: [] }; }),
     ]);
     const models = new Map<number, Stock[]>();
     for (const five of chunk((base.item_list ?? []).filter((i) => i.has_model), 5)) await Promise.all(five.map(async (i) => { models.set(i.item_id, (await call<{ model?: Stock[] }>("product/get_model_list", { item_id: i.item_id })).model?.filter((m) => m.model_status !== "MODEL_UNAVAILABLE") ?? []); }));
@@ -90,7 +90,8 @@ async function products(env: ShopeeEnv, db: Db, call: Call) {
 async function returns(env: ShopeeEnv, db: Db, call: Call, from: number, to: number) {
   // dokumentasi Shopee tidak jelas apakah halaman pertama 0 atau 1, jadi keduanya dicoba; data ganda tertimpa sendiri
   for (let page = 0; page < 50; page++) {
-    const r = await call<{ more?: boolean; return?: { return_sn: string; order_sn?: string; create_time: number; refund_amount?: number; status?: string; reason?: string }[] }>("returns/get_return_list", { page_no: page, page_size: 50, create_time_from: from, create_time_to: to }).catch((e) => { if (page || !(e instanceof ShopeeError) || !/param/.test(e.code)) throw e; return null; });
+    const r = await call<{ more?: boolean; return?: { return_sn: string; order_sn?: string; create_time: number; refund_amount?: number; status?: string; reason?: string }[] }>("returns/get_return_list", { page_no: page, page_size: 50, create_time_from: from, create_time_to: to }).catch((e) => { if (noAccess(e)) { console.error(e); return "denied" as const; } if (page || !(e instanceof ShopeeError) || !/param/.test(e.code)) throw e; return null; });
+    if (r === "denied") return; // tanpa izin data pengembalian, pesanan dan stok tetap diambil
     if (!r) continue;
     await db.upsert("shopee_return", (r.return ?? []).map((x) => ({ return_sn: x.return_sn, shop_id: env.shopId, order_sn: x.order_sn ?? null, created_at: iso(x.create_time), amount: x.refund_amount ?? 0, status: x.status ?? "", reason: x.reason ?? null })), "return_sn");
     if (!r.more && (page || r.return?.length)) return;

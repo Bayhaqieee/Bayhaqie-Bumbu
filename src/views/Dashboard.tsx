@@ -23,8 +23,8 @@ export default function Dashboard({ mode, data, today, news, missing = [], late 
     try {
       for (let i = 0; i < 200; i++) {
         const r = await fetch("/api/shopee/sync", { method: "POST" }), j = (await r.json()) as { done?: boolean; upTo?: string; error?: string; lost?: boolean };
-        if (!r.ok) { setLost(!!j.lost); setSay(j.error ?? "Gagal mengambil data."); return; }
-        if (j.done) { setSay("Data sudah yang terbaru."); router.refresh(); return; }
+        if (!r.ok) { if (j.lost) setLost(true); setSay(j.error ?? "Gagal mengambil data."); return; }
+        if (j.done) { setLost(false); setSay("Data sudah yang terbaru."); router.refresh(); return; }
         setSay(`Mengambil riwayat, sudah sampai ${show(j.upTo!.slice(0, 10), { day: "numeric", month: "long", year: "numeric" })}…`);
       }
       setSay("Riwayatnya panjang. Tekan lagi untuk melanjutkan.");
