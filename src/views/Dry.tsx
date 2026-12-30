@@ -3,6 +3,8 @@ import { useMemo, useRef, useState } from "react";
 import { DRY, dryById, PARTS, type Part } from "@/lib/dry";
 import { wa, waPhoto } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
+import Link from "next/link";
+import Num from "@/components/Num";
 import Wall from "@/components/Wall";
 export default function DryView() {
   const { tx, lang } = useLang();
@@ -30,10 +32,10 @@ export default function DryView() {
           <div className="pick-list">
             {pick.map((x, i) => (
               <div key={x.id}><b>{tx(dryById(x.id)!.name)}</b>
-                <label><input type="number" inputMode="decimal" min={0} max={1000} step={0.25} value={x.kg || ""} aria-label={`${tx({ id: "Berat", en: "Weight" })} ${tx(dryById(x.id)!.name)}`} onChange={(e) => { const v = Math.min(1000, Math.max(0, parseFloat(e.target.value) || 0)); setPick((a) => a.map((y, n) => (n === i ? { ...y, kg: v } : y))); }} /> kg</label>
+                <label><Num max={1000} value={x.kg} aria-label={`${tx({ id: "Berat", en: "Weight" })} ${tx(dryById(x.id)!.name)}`} onValue={(v) => setPick((a) => a.map((y, n) => (n === i ? { ...y, kg: v } : y)))} /> kg</label>
                 <button className="x" onClick={() => flip(x.id)} aria-label={`${tx({ id: "Hapus", en: "Remove" })} ${tx(dryById(x.id)!.name)}`}>×</button></div>
             ))}
-            <a className="btn wa" href={wa(text)} target="_blank" rel="noopener noreferrer">{tx({ id: "Tanya harga di WhatsApp", en: "Ask the price on WhatsApp" })}</a>
+            <a className="btn wa" href={wa(text)} target="_blank" rel="noopener noreferrer">{tx({ id: "Tanya harga di WhatsApp", en: "Ask the price on WhatsApp" })}</a> <Link className="btn line" href={`/ongkir?isi=${pick.map((x) => `${x.id}:${x.kg || 1}`).join(",")}`}>{tx({ id: "Cek ongkir daftar ini", en: "Check shipping for this list" })}</Link>
           </div>
         ) : <p className="lead">{tx({ id: "Belum ada yang dipilih. Ketuk ubin rempah di atas.", en: "Nothing selected yet. Tap a spice tile above." })}</p>}
         <div className="see"><p><b>{tx({ id: "Mau lihat barang aslinya?", en: "Want to see the real thing?" })}</b> {tx({ id: "Gambar di atas ilustrasi. Chat kami untuk foto asli, ukuran kemasan, dan stoknya.", en: "The pictures above are illustrations. Chat with us for real photos, pack sizes and stock." })}</p>
